@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BD AI - Your AI Assistant</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -54,7 +55,7 @@ body{
  padding:15px;border-radius:12px;text-align:left;cursor:pointer
 }
 .messages{width:100%;max-width:760px}
-.message{padding:17px 12px;line-height:1.7;white-space:pre-wrap}
+.message{padding:17px 12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 .user{background:#40414f;border-radius:12px;margin:12px 0}
 .assistant{background:#343541}
 .bottom{padding:12px 15px 18px}
@@ -73,6 +74,7 @@ textarea{
  width:38px;height:38px;border-radius:10px;
  font-size:20px;cursor:pointer
 }
+.send:disabled{opacity:.5;cursor:not-allowed}
 .note{text-align:center;color:#aaa;font-size:11px;margin-top:10px}
 @media(max-width:650px){
  .sidebar{position:fixed;z-index:5;left:-270px;top:0;bottom:0}
@@ -82,6 +84,7 @@ textarea{
 }
 </style>
 </head>
+
 <body>
 
 <aside class="sidebar" id="sidebar">
@@ -101,6 +104,7 @@ textarea{
   <div class="welcome" id="welcome">
    <div class="logo">BD</div>
    <h1>What can I help with?</h1>
+
    <div class="suggestions">
     <button onclick="suggest('Write something for me')">✍️ Writing</button>
     <button onclick="suggest('Help me write HTML code')">💻 Coding</button>
@@ -108,28 +112,36 @@ textarea{
     <button onclick="suggest('Help me plan a project')">💡 Planning</button>
    </div>
   </div>
+
   <div class="messages" id="messages"></div>
  </section>
 
  <footer class="bottom">
   <div class="inputbox">
-   <textarea id="prompt" rows="1" placeholder="Message BD AI..."
-   onkeydown="handleKey(event)"></textarea>
-   <button class="send" onclick="sendMessage()">↑</button>
+   <textarea id="prompt" rows="1"
+    placeholder="Message BD AI..."
+    onkeydown="handleKey(event)"></textarea>
+   <button class="send" id="sendBtn" onclick="sendMessage()">↑</button>
   </div>
   <div class="note">BD AI can make mistakes. Check important information.</div>
  </footer>
 </main>
 
 <script>
+const API_URL =
+'https://bd-ai-api.shohagkhan017500411.workers.dev/chat';
+
 let chats=[];
 let current=null;
+let sending=false;
 
 function toggleMenu(){
  document.getElementById('sidebar').classList.toggle('open');
 }
 
 function newChat(){
+ if(sending)return;
+
  current=null;
  document.getElementById('messages').innerHTML='';
  document.getElementById('welcome').style.display='block';
@@ -144,26 +156,34 @@ function suggest(text){
 
 function handleKey(e){
  if(e.key==='Enter'&&!e.shiftKey){
-  e.preventDefault();sendMessage();
+  e.preventDefault();
+  sendMessage();
  }
 }
 
 function addMessage(role,text){
  const box=document.createElement('div');
  box.className='message '+role;
+
  const label=document.createElement('b');
  label.textContent=role==='user'?'You':'BD AI';
+
  const content=document.createElement('div');
  content.textContent=text;
+
  box.append(label,content);
  document.getElementById('messages').appendChild(box);
- document.getElementById('chat').scrollTop=
- document.getElementById('chat').scrollHeight;
+
+ const chat=document.getElementById('chat');
+ chat.scrollTop=chat.scrollHeight;
 }
 
-function sendMessage(){
+async function sendMessage(){
+ if(sending)return;
+
  const input=document.getElementById('prompt');
  const text=input.value.trim();
+
  if(!text)return;
 
  if(!current){
@@ -171,19 +191,81 @@ function sendMessage(){
   chats.unshift(current);
   renderHistory();
  }
+
  input.value='';
  document.getElementById('welcome').style.display='none';
+
  current.messages.push({role:'user',text});
  addMessage('user',text);
 
- const answer='আমি BD AI-এর ডেমো সংস্করণ। বাস্তব AI উত্তর পেতে নিরাপদ সার্ভার ও AI API সংযোগ প্রয়োজন।';
- current.messages.push({role:'assistant',text:answer});
- addMessage('assistant',answer);
+ sending=true;
+ const sendBtn=document.getElementById('sendBtn');
+ sendBtn.disabled=true;
+
+ const loading=document.createElement('div');
+ loading.className='message assistant';
+ loading.textContent='BD AI উত্তর তৈরি করছে...';
+ document.getElementById('messages').appendChild(loading);
+
+ try{
+  const response=await fetch(API_URL,{
+   method:'POST',
+   headers:{
+    'Content-Type':'application/json'
+   },
+   body:JSON.stringify({
+    messages:current.messages.slice(-8).map(m=>({
+     role:m.role,
+     content:m.text
+    }))
+   })
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error||'Server error');
+  }
+
+  const answer=(
+   data.reply||
+   data.response||
+   data.result?.response||
+   'দুঃখিত, উত্তর পাওয়া যায়নি।'
+  ).toString();
+
+  loading.remove();
+
+  current.messages.push({
+   role:'assistant',
+   text:answer
+  });
+
+  addMessage('assistant',answer);
+
+ }catch(error){
+  loading.remove();
+
+  const answer='BD AI সার্ভারের সাথে সংযোগ করা যাচ্ছে না। একটু পরে আবার চেষ্টা করো।';
+
+  current.messages.push({
+   role:'assistant',
+   text:answer
+  });
+
+  addMessage('assistant',answer);
+
+ }finally{
+  sending=false;
+  sendBtn.disabled=false;
+  input.focus();
+ }
 }
 
 function renderHistory(){
  const history=document.getElementById('history');
  history.innerHTML='';
+
  chats.forEach((chat,index)=>{
   const button=document.createElement('button');
   button.textContent='💬 '+chat.title;
@@ -193,12 +275,20 @@ function renderHistory(){
 }
 
 function openChat(index){
+ if(sending)return;
+
  current=chats[index];
+
  document.getElementById('welcome').style.display='none';
  document.getElementById('messages').innerHTML='';
- current.messages.forEach(m=>addMessage(m.role,m.text));
+
+ current.messages.forEach(m=>{
+  addMessage(m.role,m.text);
+ });
+
  document.getElementById('sidebar').classList.remove('open');
 }
 </script>
+
 </body>
 </html>
