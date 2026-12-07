@@ -717,13 +717,29 @@ function attachmentChosen(input){
  input.value='';
 }
 
+/* বাইরে চাপলে মেনু বন্ধ */
+
 document.addEventListener('click',function(event){
 
- const menu=document.getElementById('attachMenu');
- const wrap=document.querySelector('.attach-wrap');
+ const attachMenu=document.getElementById('attachMenu');
+ const attachWrap=document.querySelector('.attach-wrap');
 
- if(menu && wrap && !wrap.contains(event.target)){
-  menu.classList.remove('open');
+ if(attachMenu && attachWrap &&
+    !attachWrap.contains(event.target)){
+  attachMenu.classList.remove('open');
+ }
+
+ const sidebar=document.getElementById('sidebar');
+ const menuButton=document.querySelector('.topbar .menu');
+
+ if(sidebar &&
+    sidebar.classList.contains('open') &&
+    !sidebar.contains(event.target) &&
+    menuButton &&
+    !menuButton.contains(event.target)){
+
+  sidebar.classList.remove('open');
+
  }
 
 });
@@ -944,6 +960,7 @@ function renderHistory(){
   history.appendChild(button);
 
  });
+
 }
 
 /* Open previous chat */
