@@ -174,11 +174,59 @@ body{
  background:transparent;
 }
 
+/* BD TOP UP Card */
+
+.bdtopup-card{
+ display:flex;
+ align-items:center;
+ gap:13px;
+ margin-top:14px;
+ padding:13px;
+ border:1px solid #e5e7eb;
+ border-radius:14px;
+ background:#fff;
+ color:#111;
+ white-space:normal;
+ width:100%;
+ max-width:430px;
+}
+
+.bdtopup-card img{
+ width:65px;
+ height:65px;
+ object-fit:contain;
+ border-radius:12px;
+ flex-shrink:0;
+}
+
+.bdtopup-info{
+ min-width:0;
+}
+
+.bdtopup-card h3{
+ margin:0 0 5px;
+ font-size:17px;
+}
+
+.bdtopup-card a{
+ display:inline-block;
+ color:#087c42;
+ font-size:13px;
+ text-decoration:underline;
+}
+
+.bdtopup-card p{
+ margin:5px 0 0;
+ color:#666;
+ font-size:12px;
+ line-height:1.5;
+}
+
 /* Bottom input */
 
 .bottom{
-  padding:8px 10px 90px;
-  position: relative;
+ padding:8px 10px 90px;
+ position:relative;
 }
 
 .inputbox{
@@ -292,6 +340,99 @@ textarea::placeholder{
  cursor:not-allowed;
 }
 
+/* White Theme */
+
+body{
+ background:#fff;
+ color:#111;
+}
+
+.sidebar{
+ background:#f7f7f8;
+ color:#111;
+}
+
+.newchat{
+ color:#111;
+ border-color:#d9d9e0;
+}
+
+.newchat:hover,.history button:hover{
+ background:#eaeaea;
+}
+
+.history button{
+ color:#222;
+}
+
+.profile{
+ border-color:#ddd;
+ color:#111;
+}
+
+.topbar,.chat,.bottom{
+ background:#fff;
+ color:#111;
+}
+
+.menu,.brand,.welcome h1{
+ color:#111;
+}
+
+.suggestions button{
+ background:#fff;
+ color:#111;
+ border:1px solid #ddd;
+}
+
+.suggestions button:hover{
+ background:#f2f2f2;
+}
+
+.user{
+ background:#f0f0f0;
+ color:#111;
+}
+
+.assistant{
+ background:transparent;
+ color:#111;
+}
+
+.inputbox{
+ background:#fff;
+ border:1px solid #ccc;
+}
+
+.attach-btn,.mic-btn{
+ color:#111;
+}
+
+.attach-btn:hover,.mic-btn:hover{
+ background:#eee;
+}
+
+.attach-menu{
+ background:#fff;
+ border-color:#ddd;
+}
+
+.attach-menu button{
+ color:#111;
+}
+
+.attach-menu button:hover{
+ background:#eee;
+}
+
+textarea{
+ color:#111;
+}
+
+textarea::placeholder{
+ color:#777;
+}
+
 @media(max-width:650px){
 
  .sidebar{
@@ -321,119 +462,11 @@ textarea::placeholder{
  .message{
   max-width:90%;
  }
-} 
- /* BD AI - White Theme */
 
-body {
-  background: #ffffff;
-  color: #111111;
-}
-
-.sidebar {
-  background: #f7f7f8;
-  color: #111111;
-}
-
-.newchat {
-  color: #111111;
-  border-color: #d9d9e0;
-}
-
-.newchat:hover,
-.history button:hover {
-  background: #eaeaea;
-}
-
-.history button {
-  color: #222222;
-}
-
-.profile {
-  border-color: #dddddd;
-  color: #111111;
-}
-
-.topbar {
-  background: #ffffff;
-  color: #111111;
-}
-
-.menu {
-  color: #111111;
-}
-
-.brand {
-  color: #111111;
-}
-
-.chat {
-  background: #ffffff;
-  color: #111111;
-}
-
-.welcome h1 {
-  color: #111111;
-}
-
-.suggestions button {
-  background: #ffffff;
-  color: #111111;
-  border: 1px solid #dddddd;
-}
-
-.suggestions button:hover {
-  background: #f2f2f2;
-}
-
-.user {
-  background: #f0f0f0;
-  color: #111111;
-}
-
-.assistant {
-  background: transparent;
-  color: #111111;
-}
-
-.bottom {
-  background: #ffffff;
-}
-
-.inputbox {
-  background: #ffffff;
-  border: 1px solid #cccccc;
-}
-
-.attach-btn,
-.mic-btn {
-  color: #111111;
-}
-
-.attach-btn:hover,
-.mic-btn:hover {
-  background: #eeeeee;
-}
-
-.attach-menu {
-  background: #ffffff;
-  border-color: #dddddd;
-}
-
-.attach-menu button {
-  color: #111111;
-}
-
-.attach-menu button:hover {
-  background: #eeeeee;
-}
-
-textarea {
-  color: #111111;
-}
-
-textarea::placeholder {
-  color: #777777;
+ .bdtopup-card{
+  max-width:100%;
  }
+}
 </style>
 </head>
 
@@ -585,9 +618,66 @@ textarea::placeholder {
 const API_URL =
 'https://bd-ai-api.shohagkhan017500411.workers.dev/chat';
 
+const BD_TOPUP_URL =
+'https://shohagkhan017500411-wq.github.io/BD-TOP-UP/';
+
+const BD_TOPUP_LOGO =
+'https://shohagkhan017500411-wq.github.io/BD-TOP-UP/launchericon-512x512.png';
+
 let chats=[];
 let current=null;
 let sending=false;
+
+/* BD TOP UP সম্পর্কিত কি না */
+
+function isBDTopUpRelated(answer,question){
+
+ const pattern =
+ /bd\s*[-]?\s*top\s*[-]?\s*up|bdtopup|বিডি\s*টপ\s*আপ/i;
+
+ return pattern.test((answer||'')+' '+(question||''));
+}
+
+/* BD TOP UP Card তৈরি */
+
+function addBDTopUpCard(messageElement,answer,question){
+
+ if(!isBDTopUpRelated(answer,question)){
+  return;
+ }
+
+ const card=document.createElement('div');
+ card.className='bdtopup-card';
+
+ const logo=document.createElement('img');
+ logo.src=BD_TOPUP_LOGO;
+ logo.alt='BD TOP UP Logo';
+
+ const info=document.createElement('div');
+ info.className='bdtopup-info';
+
+ const title=document.createElement('h3');
+ title.textContent='BD TOP UP';
+
+ const link=document.createElement('a');
+ link.href=BD_TOPUP_URL;
+ link.target='_blank';
+ link.rel='noopener noreferrer';
+ link.textContent='ওয়েবসাইটে ঢুকুন ↗';
+
+ const description=document.createElement('p');
+ description.textContent=
+ 'বাংলাদেশের অনলাইন গেম টপ-আপ ওয়েবসাইট';
+
+ info.appendChild(title);
+ info.appendChild(link);
+ info.appendChild(description);
+
+ card.appendChild(logo);
+ card.appendChild(info);
+
+ messageElement.appendChild(card);
+}
 
 /* Sidebar */
 
@@ -680,13 +770,17 @@ function handleKey(e){
 
 /* Add message */
 
-function addMessage(role,text){
+function addMessage(role,text,question=''){
 
  const box=document.createElement('div');
 
  box.className='message '+role;
 
  box.textContent=text;
+
+ if(role==='assistant'){
+  addBDTopUpCard(box,text,question);
+ }
 
  document.getElementById('messages')
  .appendChild(box);
@@ -801,7 +895,7 @@ async function sendMessage(){
 
   });
 
-  addMessage('assistant',answer);
+  addMessage('assistant',answer,text);
 
  }catch(error){
 
@@ -818,7 +912,7 @@ async function sendMessage(){
 
   });
 
-  addMessage('assistant',answer);
+  addMessage('assistant',answer,text);
 
  }finally{
 
@@ -865,9 +959,14 @@ function openChat(index){
 
  document.getElementById('messages').innerHTML='';
 
- current.messages.forEach(m=>{
+ current.messages.forEach((m,i)=>{
 
-  addMessage(m.role,m.text);
+  const previousMessage =
+   m.role==='assistant' && i>0
+   ? current.messages[i-1].text
+   : '';
+
+  addMessage(m.role,m.text,previousMessage);
 
  });
 
