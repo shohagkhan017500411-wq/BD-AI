@@ -132,10 +132,21 @@ textarea::placeholder{color:#777}
 <div class="inputbox">
 <div class="attach-wrap">
 <button class="attach-btn" type="button" aria-label="Add attachment" onclick="toggleAttachMenu(event)">＋</button>
-<div class="attach-menu" id="attachMenu">
-<button type="button" onclick="chooseAttachment('cameraInput')">📷 <span>ক্যামেরা</span></button>
-<button type="button" onclick="chooseAttachment('photoInput')">🖼️ <span>ফটো</span></button>
-<button type="button" onclick="chooseAttachment('fileInput')">📎 <span>ফাইল</span></button>
+<div class="attach-menu" id="attachMenu>
+  <div class="attach-menu" id="attachMenu">
+  <button type="button" onclick="chooseAttachment('cameraInput')">
+    <span class="attach-icon">📷</span>
+    <span>Camera</span>
+  </button>
+  <button type="button" onclick="chooseAttachment('photoInput')">
+    <span class="attach-icon">▧</span>
+    <span>Photos</span>
+  </button>
+  <button type="button" onclick="chooseAttachment('fileInput')">
+    <span class="attach-icon">📎</span>
+    <span>Files</span>
+  </button>
+</div>
 </div>
 </div>
 <textarea id="prompt" rows="1" placeholder="মেসেজ লিখুন..." onkeydown="handleKey(event)"></textarea>
