@@ -1,39 +1,195 @@
 
-<!-- BD AI Feature Cards -->
-<div class="features">
-  <div class="feature-card" onclick="openFeature('chat')">
-    <div class="feature-icon">💬</div>
-    <h3>AI Chat</h3>
-    <p>Ask any question.</p>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BD AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fa;color:#172033;font-family:Arial,sans-serif}
+header{height:65px;background:white;display:flex;align-items:center;
+justify-content:space-between;padding:0 18px;border-bottom:1px solid #eee}
+.logo{font-size:23px;font-weight:bold;color:#2563eb}
+button{border:0;border-radius:12px;padding:12px 17px;
+font-size:15px;font-weight:bold;cursor:pointer}
+.profile-btn{background:#eef2ff;color:#2455d6}
+.page{display:none;padding:22px 17px;max-width:550px;margin:auto}
+.page.active{display:block}
+.home{text-align:center;padding-top:90px}
+.home h1{font-size:32px;margin-bottom:10px}
+.home p{color:#687386}
+.composer{display:flex;gap:8px;margin-top:35px;background:white;
+padding:9px;border-radius:16px;border:1px solid #e5e7eb}
+.composer input{flex:1;min-width:0;border:0;outline:0;font-size:16px}
+.send{background:#2563eb;color:white}
+.card{background:white;border-radius:18px;padding:20px;
+margin:18px 0;box-shadow:0 3px 15px #00000008}
+.top-actions{display:flex;justify-content:flex-end;gap:8px}
+.back{background:#edf0f5}
+.logout{background:#feecec;color:#d22}
+.avatar{width:85px;height:85px;border-radius:50%;background:#dce7ff;
+display:flex;align-items:center;justify-content:center;
+font-size:38px;margin:25px auto 12px}
+.center{text-align:center}
+.info{display:flex;justify-content:space-between;align-items:center;
+gap:8px;padding:13px 0;border-bottom:1px solid #eee}
+.info span{color:#667085;overflow-wrap:anywhere}
+.copy{background:#edf2ff;color:#2455d6;padding:8px 12px}
+.primary{width:100%;background:#2563eb;color:white;margin-top:18px}
+.green{background:#16a34a;color:white}
+.package-name{font-size:25px;font-weight:bold;margin:10px 0}
+.status{display:inline-block;background:#dcfce7;color:#15803d;
+padding:7px 12px;border-radius:20px;font-size:13px}
+.days{font-size:30px;color:#16a34a;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">BD AI ✦</div>
+  <button class="profile-btn" onclick="showPage('profile')">👤 Profile</button>
+</header>
+
+<!-- HOME -->
+<section id="home" class="page active home">
+  <h1>Hello! 👋</h1>
+  <h2>How can I help?</h2>
+  <p>Tell us your idea, BD AI will help you.</p>
+  <div class="composer">
+    <input id="message" placeholder="Type your message...">
+    <button class="send" onclick="sendMessage()">➤</button>
+  </div>
+  <p id="chatStatus"></p>
+  <p style="margin-top:90px;font-size:13px">BD AI · Your Creative Assistant</p>
+</section>
+
+<!-- PROFILE -->
+<section id="profile" class="page">
+  <div class="top-actions">
+    <button class="logout" onclick="logout()">Logout</button>
+    <button class="back" onclick="showPage('home')">← Back</button>
   </div>
 
-  <div class="feature-card" onclick="openFeature('image')">
-    <div class="feature-icon">🎨</div>
-    <h3>AI Image</h3>
-    <p>Create a new image.</p>
+  <div class="center">
+    <h2>BD AI Profile</h2>
+    <div class="avatar">👤</div>
+    <h3 id="profileName">Your Name</h3>
   </div>
 
-  <div class="feature-card" onclick="openFeature('video')">
-    <div class="feature-icon">🎬</div>
-    <h3>AI Video</h3>
-    <p>Create a video.</p>
+  <div class="card">
+    <div class="info">
+      <span>UID: <b id="uid"></b></span>
+      <button class="copy" onclick="copyText('uid')">Copy</button>
+    </div>
+    <div class="info">
+      <span id="email">user@gmail.com</span>
+      <button class="copy" onclick="copyText('email')">Copy</button>
+    </div>
+    <button class="primary" onclick="showPage('package')">My Package</button>
   </div>
-</div>
+</section>
 
-<div class="bottom-tabs">
-  <button onclick="openFeature('chat')">💬 Chat</button>
-  <button onclick="openFeature('image')">🎨 Image</button>
-  <button onclick="openFeature('video')">🎬 Video</button>
-</div>
+<!-- MY PACKAGE -->
+<section id="package" class="page">
+  <div class="top-actions">
+    <button class="back" onclick="showPage('profile')">← Back</button>
+  </div>
+  <h2>My Package</h2>
+
+  <div class="card">
+    <div class="package-name" id="packageName">Premium Package</div>
+    <span class="status" id="packageStatus">Active</span>
+
+    <div class="info">
+      <span>প্যাকেজের নাম</span>
+      <b id="packageShortName">Premium</b>
+    </div>
+    <div class="info">
+      <span>মেয়াদ শুরু</span>
+      <b id="startDate">০১-১২-২০২৬</b>
+    </div>
+    <div class="info">
+      <span>মেয়াদ শেষ</span>
+      <b id="endDate">০১-০১-২০২৭</b>
+    </div>
+
+    <div class="center" style="padding-top:20px">
+      <p>আর কত দিন থাকবে?</p>
+      <div class="days" id="daysLeft">২৩ দিন</div>
+    </div>
+
+    <button class="primary green" onclick="buyPackage()">কিনুন</button>
+  </div>
+</section>
 
 <script>
-function openFeature(type) {
-  if (type === 'chat') {
-    document.querySelector('#message')?.focus();
-  } else if (type === 'image') {
-    alert('AI Image selected');
-  } else if (type === 'video') {
-    alert('AI Video selected');
+// Demo profile information. Connect Google Login to show real account details.
+let savedUid = localStorage.getItem("bdai_uid");
+if(!savedUid){
+  savedUid = String(Math.floor(1000000 + Math.random()*9000000));
+  localStorage.setItem("bdai_uid",savedUid);
+}
+document.getElementById("uid").textContent=savedUid;
+
+// Demo package information. Replace with actual admin/package data later.
+const packageInfo = {
+  name:"Premium Package",
+  shortName:"Premium",
+  start:"2026-12-01",
+  end:"2027-01-01"
+};
+
+function formatDate(date){
+  return new Date(date+"T00:00:00").toLocaleDateString("bn-BD");
+}
+
+function loadPackage(){
+  document.getElementById("packageName").textContent=packageInfo.name;
+  document.getElementById("packageShortName").textContent=packageInfo.shortName;
+  document.getElementById("startDate").textContent=formatDate(packageInfo.start);
+  document.getElementById("endDate").textContent=formatDate(packageInfo.end);
+
+  const today=new Date();
+  today.setHours(0,0,0,0);
+  const end=new Date(packageInfo.end+"T00:00:00");
+  const days=Math.max(0,Math.ceil((end-today)/86400000));
+
+  document.getElementById("daysLeft").textContent=days+" দিন";
+  document.getElementById("packageStatus").textContent=
+    days>0?"Active":"Expired";
+}
+loadPackage();
+
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function copyText(id){
+  const value=document.getElementById(id).textContent;
+  navigator.clipboard.writeText(value)
+    .then(()=>alert("কপি হয়েছে"))
+    .catch(()=>alert("কপি করা যায়নি"));
+}
+
+function buyPackage(){
+  // Open BD TOP UP website
+  window.location.href="https://shohagkhan017500411-wq.github.io/BD-TOP-UP/";
+}
+
+function logout(){
+  if(confirm("আপনি কি Logout করতে চান?")){
+    alert("Google Login সংযোগ করার পর এখানে আসল Logout হবে।");
   }
 }
+
+function sendMessage(){
+  const input=document.getElementById("message");
+  if(!input.value.trim())return;
+  document.getElementById("chatStatus").textContent=
+    "চ্যাট সার্ভার সংযোগ এখনো যুক্ত করা হয়নি।";
+}
 </script>
+</body>
+</html>
