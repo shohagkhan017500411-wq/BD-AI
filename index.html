@@ -1,184 +1,423 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BD AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>BD AI - Your AI Assistant</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#202123}
-.app{height:100dvh;display:flex;overflow:hidden}
-.sidebar{width:270px;background:#f7f7f8;padding:15px;display:flex;flex-direction:column;transition:.2s}
-.new{padding:13px;border:1px solid #ddd;border-radius:12px;background:white;text-align:left;font-size:15px}
-.history{margin-top:22px;overflow:auto;flex:1}
-.history button{width:100%;border:0;background:transparent;text-align:left;padding:12px;border-radius:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.history button:hover,.history button.active{background:#e9e9e9}
-.profile{padding:12px;border-top:1px solid #ddd}
-.main{flex:1;display:flex;flex-direction:column;min-width:0}
-.top{height:58px;display:flex;align-items:center;padding:0 15px;gap:14px;border-bottom:1px solid #eee}
-.top button{border:0;background:transparent;font-size:22px}
-.brand{font-size:19px;font-weight:bold}
-.chat{flex:1;overflow:auto;padding:25px 16px 20px}
-.welcome{text-align:center;margin:16vh auto 0;max-width:500px}
-.welcome h2{font-size:27px}
-.message{max-width:760px;margin:18px auto;display:flex;gap:12px;line-height:1.65;white-space:pre-wrap}
+body{
+ margin:0;background:#fff;color:#202124;
+ font-family:Arial,"Noto Sans Bengali",sans-serif;
+}
+.app{height:100dvh;display:flex;flex-direction:column}
+header{
+ height:60px;display:flex;align-items:center;
+ justify-content:space-between;padding:0 16px;
+ border-bottom:1px solid #eee;
+}
+.brand{font-size:23px;font-weight:750;color:#3975db}
+.headbtn{
+ border:0;background:#f1f3f4;border-radius:50%;
+ width:40px;height:40px;font-size:20px;
+}
+main{
+ flex:1;overflow-y:auto;padding:20px 16px 130px;
+}
+.welcome{max-width:650px;margin:70px auto 25px}
+.welcome h1{font-size:30px;margin:0 0 10px}
+.gradient{
+ background:linear-gradient(90deg,#4285f4,#9b59b6);
+ -webkit-background-clip:text;color:transparent;
+}
+.welcome p{color:#777;font-size:17px}
+.cards{
+ max-width:650px;margin:25px auto;
+ display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
+}
+.card{
+ padding:17px;border:1px solid #e8e8e8;
+ border-radius:17px;background:#fff;
+ text-align:left;cursor:pointer;min-height:105px;
+}
+.card:active{background:#f3f6ff}
+.card .emoji{font-size:26px}
+.card b{display:block;margin-top:10px;font-size:15px}
+.card small{color:#777}
+.chat{max-width:750px;margin:auto}
+.message{margin:16px 0;display:flex}
 .message.user{justify-content:flex-end}
-.bubble{max-width:85%;padding:12px 16px;border-radius:18px;background:#f4f4f4}
-.message.assistant .bubble{background:white;padding-left:0}
-.avatar{font-weight:bold;min-width:28px}
-.actions{display:flex;gap:8px;margin-top:8px}
-.actions button{border:0;background:transparent;color:#777;padding:5px}
-.composer-wrap{padding:10px 15px 16px}
-.composer{max-width:760px;margin:auto;border:1px solid #ddd;border-radius:25px;padding:9px 12px;box-shadow:0 2px 8px #0000000c}
-.composer textarea{width:100%;border:0;outline:0;resize:none;font:16px Arial;min-height:28px;max-height:130px;padding:8px}
-.tools{display:flex;align-items:center;gap:8px}
-.tools button{border:0;background:transparent;padding:8px;border-radius:50%;font-size:20px}
-.tools .send{margin-left:auto;background:#202123;color:white;width:38px;height:38px}
-.hint{text-align:center;font-size:11px;color:#888;margin-top:9px}
-#fileInput{display:none}
-@media(max-width:650px){
-.sidebar{position:absolute;z-index:5;top:0;bottom:0;left:-280px;box-shadow:3px 0 15px #0002}
-.sidebar.open{left:0}
-.chat{padding:15px 12px}
-.welcome{margin-top:18vh}
+.bubble{
+ padding:13px 16px;border-radius:18px;
+ max-width:88%;line-height:1.6;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.user .bubble{background:#edf2fa}
+.bot .bubble{background:#f5f6f8}
+.bubble img{max-width:100%;border-radius:12px}
+.bottom{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#fff;padding:10px 14px 18px;
+ border-top:1px solid #eee;
+}
+.tools{
+ display:flex;gap:8px;max-width:750px;
+ margin:0 auto 9px;overflow-x:auto;
+}
+.tool{
+ border:1px solid #ddd;background:white;
+ border-radius:20px;padding:8px 13px;
+ white-space:nowrap;font-size:13px;cursor:pointer;
+}
+.tool.active{background:#eaf1ff;border-color:#8ab4f8}
+.inputbox{
+ max-width:750px;margin:auto;
+ border:1px solid #ddd;border-radius:25px;
+ padding:12px;box-shadow:0 2px 9px #0000000c;
+}
+textarea{
+ width:100%;border:0;outline:0;resize:none;
+ font-size:16px;min-height:32px;max-height:110px;
+ font-family:inherit;
+}
+.actions{display:flex;align-items:center;justify-content:space-between}
+.actions button{
+ border:0;background:#f1f3f4;border-radius:50%;
+ width:38px;height:38px;font-size:19px;cursor:pointer;
+}
+.actions .send{background:#3975db;color:white}
+#preview{display:none;max-width:100px;max-height:90px;border-radius:9px;margin:5px}
+.status{text-align:center;color:#999;font-size:11px;margin-top:8px}
+#historyPanel{
+ display:none;position:fixed;inset:0;
+ background:#0005;z-index:10;
+}
+.sidebar{
+ background:white;width:280px;height:100%;
+ padding:20px;overflow:auto;
+}
+.sidebar button{
+ border:0;background:#f3f5f8;padding:12px;
+ border-radius:10px;width:100%;text-align:left;
+ margin:5px 0;cursor:pointer;
+}
+.sidebar h3{margin-top:25px}
+.hidden{display:none}
+@media(max-width:500px){
+ .welcome{margin-top:45px}
+ .welcome h1{font-size:26px}
+ main{padding-top:10px}
 }
 </style>
 </head>
+
 <body>
 <div class="app">
-<aside class="sidebar" id="sidebar">
-<button class="new" onclick="newChat()">＋ New chat</button>
-<div class="history" id="history"></div>
-<div class="profile">BD AI · Account</div>
-</aside>
 
-<main class="main">
-<header class="top">
-<button onclick="toggleMenu()">☰</button>
-<div class="brand">BD AI <span style="color:#888;font-size:12px">▼</span></div>
+<header>
+ <div style="display:flex;align-items:center;gap:12px">
+  <button class="headbtn" onclick="openHistory()">☰</button>
+  <div class="brand">BD AI ✦</div>
+ </div>
+ <button class="headbtn" onclick="newChat()">＋</button>
 </header>
 
-<section class="chat" id="chat">
-<div class="welcome" id="welcome">
-<h2>কীভাবে সাহায্য করতে পারি?</h2>
-<p style="color:#777">আপনার প্রশ্ন লিখুন, আমি সাহায্য করব।</p>
-</div>
-</section>
+<main id="main">
+ <section class="welcome" id="welcome">
+  <h1>হ্যালো! <span class="gradient">কীভাবে সাহায্য করতে পারি?</span></h1>
+  <p>তোমার আইডিয়া বলো, BD AI তোমাকে সাহায্য করবে।</p>
+ </section>
 
-<div class="composer-wrap">
-<div class="composer">
-<textarea id="prompt" rows="1" placeholder="BD AI-কে মেসেজ করুন..."
-onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
-<div class="tools">
-<button onclick="document.getElementById('fileInput').click()" title="Attach">＋</button>
-<input id="fileInput" type="file" accept="image/*,.pdf,.txt,.csv,.json" onchange="attachFile(this)">
-<button onclick="startVoice()" title="Voice">🎙</button>
-<button class="send" onclick="sendMessage()" title="Send">↑</button>
-</div>
-<div id="attachment" style="font-size:12px;color:#777"></div>
-</div>
-<div class="hint">BD AI ভুল করতে পারে। গুরুত্বপূর্ণ তথ্য যাচাই করুন।</div>
-</div>
+ <section class="cards" id="cards">
+  <button class="card" onclick="chooseMode('chat')">
+   <span class="emoji">💬</span>
+   <b>AI Chat</b><small>যেকোনো প্রশ্ন করো</small>
+  </button>
+  <button class="card" onclick="chooseMode('image')">
+   <span class="emoji">🎨</span>
+   <b>AI Image</b><small>নতুন ছবি তৈরি করো</small>
+  </button>
+  <button class="card" onclick="chooseMode('video')">
+   <span class="emoji">🎬</span>
+   <b>AI Video</b><small>ভিডিও তৈরি করো</small>
+  </button>
+  <button class="card" onclick="chooseMode('chat')">
+   <span class="emoji">🎙️</span>
+   <b>Voice AI</b><small>কথা বলে প্রশ্ন করো</small>
+  </button>
+ </section>
+
+ <section class="chat" id="chat"></section>
 </main>
+
+<div class="bottom">
+ <div class="tools">
+  <button class="tool active" id="chatMode" onclick="chooseMode('chat')">💬 Chat</button>
+  <button class="tool" id="imageMode" onclick="chooseMode('image')">🎨 Image</button>
+  <button class="tool" id="videoMode" onclick="chooseMode('video')">🎬 Video</button>
+ </div>
+
+ <div class="inputbox">
+  <img id="preview">
+  <textarea id="prompt" placeholder="BD AI-কে কিছু জিজ্ঞেস করো..."
+   rows="1" onkeydown="handleKey(event)"></textarea>
+
+  <div id="videoOptions" class="hidden" style="padding:8px">
+   <label>ভিডিওর দৈর্ঘ্য: </label>
+   <select id="duration">
+    <option value="30">৩০ সেকেন্ড</option>
+    <option value="60">১ মিনিট</option>
+    <option value="180">৩ মিনিট</option>
+    <option value="300">৫ মিনিট</option>
+   </select>
+  </div>
+
+  <div class="actions">
+   <div style="display:flex;gap:8px">
+    <button onclick="document.getElementById('file').click()">＋</button>
+    <button onclick="voiceInput()">🎙️</button>
+   </div>
+   <button class="send" onclick="sendMessage()">➤</button>
+  </div>
+ </div>
+ <input type="file" id="file" accept="image/*" hidden onchange="uploadPreview(event)">
+ <div class="status">BD AI · Your Creative Assistant</div>
+</div>
+</div>
+
+<div id="historyPanel" onclick="closeHistory(event)">
+ <div class="sidebar" onclick="event.stopPropagation()">
+  <button onclick="newChat()">＋ নতুন চ্যাট</button>
+  <h3>চ্যাট হিস্ট্রি</h3>
+  <div id="historyList"></div>
+  <button onclick="closeHistory()">বন্ধ করুন</button>
+ </div>
 </div>
 
 <script>
-const API_URL="https://bd-ai-api.shohagkhan017500411.workers.dev/chat";
-const VISION_URL="https://bd-ai-api.shohagkhan017500411.workers.dev/vision";
-let chats=[],current=null,sending=false,pendingFile=null;
+// Backend API URL এখানে বসাবে। API key কখনো HTML-এ রাখবে না।
+const API_BASE = "";
+
+let mode = "chat";
+let selectedImage = null;
+let messages = [];
+
+function chooseMode(value){
+ mode=value;
+ document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
+ document.getElementById(value+"Mode").classList.add("active");
+
+ document.getElementById("videoOptions").classList.toggle("hidden",value!=="video");
+
+ const placeholders={
+  chat:"BD AI-কে কিছু জিজ্ঞেস করো...",
+  image:"কেমন ছবি তৈরি করতে চাও?",
+  video:"কেমন ভিডিও তৈরি করতে চাও?"
+ };
+ document.getElementById("prompt").placeholder=placeholders[value];
+}
+
+function addMessage(text,type,imageUrl=null){
+ const chat=document.getElementById("chat");
+ const div=document.createElement("div");
+ div.className="message "+type;
+ const bubble=document.createElement("div");
+ bubble.className="bubble";
+ bubble.textContent=text;
+
+ if(imageUrl){
+  const img=document.createElement("img");
+  img.src=imageUrl;
+  img.alt="Generated image";
+  bubble.appendChild(document.createElement("br"));
+  bubble.appendChild(img);
+ }
+ div.appendChild(bubble);
+ chat.appendChild(div);
+ document.getElementById("main").scrollTop=
+ document.getElementById("main").scrollHeight;
+ return bubble;
+}
+
+function uploadPreview(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith("image/")){
+  alert("শুধু ছবি আপলোড করা যাবে।");
+  return;
+ }
+ if(file.size>5*1024*1024){
+  alert("ছবির সাইজ ৫ MB-এর কম রাখো।");
+  return;
+ }
+ selectedImage=file;
+ const reader=new FileReader();
+ reader.onload=e=>{
+  const p=document.getElementById("preview");
+  p.src=e.target.result;
+  p.style.display="block";
+ };
+ reader.readAsDataURL(file);
+}
+
+async function sendMessage(){
+ const input=document.getElementById("prompt");
+ const text=input.value.trim();
+ if(!text && !selectedImage)return;
+
+ if(!API_BASE){
+  alert("AI চালু করতে আগে Backend API সংযোগ করতে হবে।");
+  return;
+ }
+
+ document.getElementById("welcome").classList.add("hidden");
+ document.getElementById("cards").classList.add("hidden");
+
+ const image=selectedImage;
+ addMessage(text||"ছবি দেখো", "user",
+ image?URL.createObjectURL(image):null);
+
+ input.value="";
+ selectedImage=null;
+ document.getElementById("preview").style.display="none";
+
+ const loading=addMessage("BD AI কাজ করছে...", "bot");
+
+ try{
+  let result;
+
+  if(mode==="chat"){
+   const data={message:text,history:messages};
+   if(image){
+    data.image=await fileToBase64(image);
+   }
+   const response=await fetch(API_BASE+"/api/chat",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(data)
+   });
+   if(!response.ok)throw new Error("Chat API error");
+   result=await response.json();
+   loading.textContent=result.reply||"উত্তর পাওয়া যায়নি।";
+   messages.push({role:"user",content:text});
+   messages.push({role:"assistant",content:result.reply});
+  }
+
+  if(mode==="image"){
+   const response=await fetch(API_BASE+"/api/image",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({prompt:text})
+   });
+   if(!response.ok)throw new Error("Image API error");
+   result=await response.json();
+   loading.textContent=result.image_url?
+    "তোমার ছবি তৈরি হয়েছে!":"ছবি তৈরি হয়েছে বলে সার্ভার নিশ্চিত করেনি।";
+   if(result.image_url){
+    const img=document.createElement("img");
+    img.src=result.image_url;
+    img.style.maxWidth="100%";
+    loading.appendChild(document.createElement("br"));
+    loading.appendChild(img);
+   }
+  }
+
+  if(mode==="video"){
+   const duration=Number(document.getElementById("duration").value);
+   const response=await fetch(API_BASE+"/api/video",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({prompt:text,duration_seconds:duration})
+   });
+   if(!response.ok)throw new Error("Video API error");
+   result=await response.json();
+   loading.textContent=result.video_url?
+    "তোমার ভিডিও তৈরি হয়েছে!":"ভিডিও তৈরির কাজ গ্রহণ করা হয়েছে।";
+   if(result.video_url){
+    const video=document.createElement("video");
+    video.src=result.video_url;
+    video.controls=true;
+    video.style.maxWidth="100%";
+    loading.appendChild(document.createElement("br"));
+    loading.appendChild(video);
+   }
+  }
+
+  saveHistory(text);
+
+ }catch(error){
+  loading.textContent="দুঃখিত! AI সার্ভারের সাথে যোগাযোগ করা যায়নি।";
+  console.error(error);
+ }
+}
+
+function fileToBase64(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=reject;
+  reader.readAsDataURL(file);
+ });
+}
+
+function handleKey(event){
+ if(event.key==="Enter"&&!event.shiftKey){
+  event.preventDefault();
+  sendMessage();
+ }
+}
+
+function voiceInput(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  alert("এই ব্রাউজারে Voice Input সমর্থিত নয়।");
+  return;
+ }
+ const recognition=new SpeechRecognition();
+ recognition.lang="bn-BD";
+ recognition.onresult=e=>{
+  document.getElementById("prompt").value=e.results[0][0].transcript;
+ };
+ recognition.start();
+}
 
 function newChat(){
-current={id:Date.now(),title:"New chat",messages:[]};
-chats.unshift(current);render();document.getElementById("sidebar").classList.remove("open");
+ messages=[];
+ document.getElementById("chat").innerHTML="";
+ document.getElementById("welcome").classList.remove("hidden");
+ document.getElementById("cards").classList.remove("hidden");
+ document.getElementById("prompt").value="";
+ closeHistory();
 }
-function toggleMenu(){document.getElementById("sidebar").classList.toggle("open")}
+
+function openHistory(){
+ document.getElementById("historyPanel").style.display="block";
+ renderHistory();
+}
+function closeHistory(){
+ document.getElementById("historyPanel").style.display="none";
+}
+
+function saveHistory(text){
+ let history=JSON.parse(localStorage.getItem("bdai_history")||"[]");
+ history.unshift({text:text||"নতুন চ্যাট",date:new Date().toLocaleString()});
+ history=history.slice(0,30);
+ localStorage.setItem("bdai_history",JSON.stringify(history));
+}
+
 function renderHistory(){
-document.getElementById("history").innerHTML="";
-chats.forEach(c=>{
-let b=document.createElement("button");
-b.textContent=c.title;b.className=current&&c.id===current.id?"active":"";
-b.onclick=()=>{current=c;render();document.getElementById("sidebar").classList.remove("open")};
-document.getElementById("history").appendChild(b);
-});
+ const list=document.getElementById("historyList");
+ const history=JSON.parse(localStorage.getItem("bdai_history")||"[]");
+ list.innerHTML="";
+ history.forEach(item=>{
+  const btn=document.createElement("button");
+  btn.textContent=item.text;
+  btn.title=item.date;
+  list.appendChild(btn);
+ });
 }
-function addMessage(role,text){
-current.messages.push({role,text});
-let welcome=document.getElementById("welcome");if(welcome)welcome.remove();
-const chat=document.getElementById("chat");
-let item=document.createElement("div");item.className="message "+role;
-let bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;
-if(role==="assistant"){
-let avatar=document.createElement("div");avatar.className="avatar";avatar.textContent="BD";
-let wrap=document.createElement("div");wrap.appendChild(bubble);
-let actions=document.createElement("div");actions.className="actions";
-[["Copy","⧉",()=>navigator.clipboard.writeText(text)],["Like","👍",()=>{}],["Dislike","👎",()=>{}],["Read aloud","🔊",()=>{let u=new SpeechSynthesisUtterance(text);u.lang="bn-BD";speechSynthesis.speak(u)}],["Retry","↻",()=>retryLast()]].forEach(([name,symbol,fn])=>{
-let b=document.createElement("button");b.title=name;b.textContent=symbol;b.onclick=fn;actions.appendChild(b);
-});
-wrap.appendChild(actions);item.append(avatar,wrap);
-}else item.appendChild(bubble);
-chat.appendChild(item);chat.scrollTop=chat.scrollHeight;
-}
-async function sendMessage(){
-if(sending)return;
-let input=document.getElementById("prompt");
-let text=input.value.trim();
-if(!text&&!pendingFile)return;
-if(!current)newChat();
-input.value="";sending=true;
-let file=pendingFile;pendingFile=null;
-document.getElementById("attachment").textContent="";
-let userText=text+(file?" [ফাইল: "+file.name+"]":"");
-addMessage("user",userText);
-let wait=document.createElement("div");wait.className="message assistant";wait.id="waiting";wait.textContent="BD AI উত্তর তৈরি করছে…";document.getElementById("chat").appendChild(wait);
-try{
-let data;
-if(file&&file.type.startsWith("image/")){
-let base64=await fileToBase64(file);
-let res=await fetch(VISION_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:text||"এই ছবিতে কী আছে?",image:base64,mimeType:file.type})});
-data=await res.json();if(!res.ok)throw Error(data.error||"Image request failed");
-}else{
-let promptText=text;
-if(file){
-if(file.type==="application/pdf")throw Error("PDF পাঠানোর জন্য PDF text extraction যুক্ত করতে হবে।");
-promptText+="\n\nফাইলের বিষয়বস্তু:\n"+await file.text();
-}
-let messages=current.messages.filter(m=>m.role==="user"||m.role==="assistant").map(m=>({role:m.role,content:m.text}));
-messages[messages.length-1]={role:"user",content:promptText};
-let res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});
-data=await res.json();if(!res.ok)throw Error(data.error||"API request failed");
-}
-wait.remove();
-addMessage("assistant",data.reply||data.response||data.result?.response||"কোনো উত্তর পাওয়া যায়নি।");
-if(current.title==="New chat")current.title=text.slice(0,35)||"নতুন চ্যাট";
-renderHistory();
-}catch(e){wait.remove();addMessage("assistant","দুঃখিত, সমস্যা হয়েছে: "+e.message)}
-finally{sending=false}
-}
-function fileToBase64(file){return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result.split(",")[1]);r.onerror=reject;r.readAsDataURL(file)})}
-function attachFile(input){
-let f=input.files[0];if(!f)return;
-if(f.size>4*1024*1024){alert("ফাইল সর্বোচ্চ ৪ MB হতে পারবে");input.value="";return}
-pendingFile=f;document.getElementById("attachment").textContent="📎 "+f.name+" সংযুক্ত হয়েছে";input.value="";
-}
-function retryLast(){
-if(!current)return;
-let last=current.messages.filter(m=>m.role==="user").at(-1);
-if(last){document.getElementById("prompt").value=last.text;sendMessage()}
-}
-function startVoice(){
-if(!("webkitSpeechRecognition" in window||"SpeechRecognition" in window)){alert("এই ব্রাউজারে Voice Input নেই");return}
-let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=new SR();rec.lang="bn-BD";rec.onresult=e=>{document.getElementById("prompt").value=e.results[0][0].transcript};rec.start();
-}
-function render(){
-document.getElementById("chat").innerHTML="";
-if(!current||!current.messages.length){
-document.getElementById("chat").innerHTML='<div class="welcome" id="welcome"><h2>কীভাবে সাহায্য করতে পারি?</h2><p style="color:#777">আপনার প্রশ্ন লিখুন, আমি সাহায্য করব।</p></div>';
-}else current.messages.forEach(m=>addMessage(m.role,m.text));
-renderHistory();
-}
-newChat();
 </script>
 </body>
-</html>
+  </html>
