@@ -292,9 +292,13 @@ const data=await response.json();if(!response.ok)throw new Error(data.error||'Se
 const answer=(data.reply||data.response||data.result?.response||'দুঃখিত, উত্তর পাওয়া যায়নি।').toString();
 loading.remove();current.messages.push({role:'assistant',text:answer});addMessage('assistant',answer,text);
 }catch(error){
-loading.remove();const answer='BD AI সার্ভারের সাথে সংযোগ করা যাচ্ছে না। একটু পরে আবার চেষ্টা করো।';
-current.messages.push({role:'assistant',text:answer});addMessage('assistant',answer,text);
+loading.remove();
+const detail=(error&&error.message)?error.message:String(error||'Unknown error');
+const answer='সমস্যা হয়েছে: '+detail;
+current.messages.push({role:'assistant',text:answer});
+addMessage('assistant',answer,text);
 }finally{sending=false;sendBtn.disabled=false;input.focus()}
+}
 }
 function renderHistory(){
 const history=document.getElementById('history');history.innerHTML='';
