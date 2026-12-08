@@ -299,7 +299,7 @@ current.messages.push({role:'assistant',text:answer});
 addMessage('assistant',answer,text);
 }finally{sending=false;sendBtn.disabled=false;input.focus()}
 }
-}
+
 function renderHistory(){
 const history=document.getElementById('history');history.innerHTML='';
 chats.forEach((chat,index)=>{const button=document.createElement('button');button.textContent='💬 '+chat.title;button.onclick=()=>openChat(index);history.appendChild(button)});
