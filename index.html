@@ -192,7 +192,15 @@ function sendMessage(){
   if(!input.value.trim())return;
   document.getElementById("chatStatus").textContent=
     "চ্যাট সার্ভার সংযোগ এখনো যুক্ত করা হয়নি।";
+  }
+</script>  
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error(error));
+  });
 }
-</script>
+  </script>
 </body>
 </html>
