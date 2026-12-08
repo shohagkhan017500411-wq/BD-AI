@@ -3,118 +3,74 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BD AI - Your AI Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BD AI</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#111;height:100vh;display:flex;overflow:hidden}
-.sidebar{width:260px;background:#f7f7f8;padding:12px;display:flex;flex-direction:column;gap:12px;transition:.25s;flex-shrink:0}
-.newchat{padding:13px;border:1px solid #d9d9e0;border-radius:9px;cursor:pointer;background:transparent;color:#111;text-align:left;font-size:15px}
-.newchat:hover,.history button:hover{background:#eaeaea}
+.sidebar{width:260px;background:#f7f7f8;padding:12px;display:flex;flex-direction:column;gap:12px}
+.newchat{padding:13px;border:1px solid #ddd;border-radius:9px;background:transparent;text-align:left}
 .history{display:flex;flex-direction:column;gap:5px;overflow:auto}
-.history button{background:transparent;border:0;color:#222;padding:11px;text-align:left;border-radius:7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history button{padding:11px;text-align:left;border:0;background:transparent}
 .profile{margin-top:auto;padding:12px;border-top:1px solid #ddd}
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
 .topbar{height:55px;display:flex;align-items:center;padding:0 15px;gap:12px}
-.menu{background:none;border:0;color:#111;font-size:23px;cursor:pointer}
+.menu{background:none;border:0;font-size:23px}
 .brand{font-size:19px;font-weight:bold}
 .chat{flex:1;overflow-y:auto;padding:25px 16px;display:flex;flex-direction:column;align-items:center}
 .welcome{margin:auto;text-align:center}
-.logo{width:60px;height:60px;border-radius:18px;background:#10a37f;display:grid;place-items:center;font-size:25px;font-weight:bold;color:white;margin:auto auto 18px}
+.logo{width:60px;height:60px;border-radius:18px;background:#10a37f;display:grid;place-items:center;font-size:25px;font-weight:bold;color:white;margin:auto}
 .welcome h1{font-size:27px}
-.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:28px;max-width:540px;width:100%}
-.suggestions button{background:#fff;color:#111;border:1px solid #ddd;padding:15px;border-radius:12px;text-align:left;cursor:pointer}
-.suggestions button:hover{background:#f2f2f2}
+.suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:28px;max-width:540px}
+.suggestions button{background:white;border:1px solid #ddd;padding:15px;border-radius:12px;text-align:left}
 .messages{width:100%;max-width:760px;display:flex;flex-direction:column}
-.message{padding:14px 16px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;max-width:85%;margin:10px 0}
-.user{align-self:flex-end;background:#f0f0f0;color:#111;border-radius:16px}
-.assistant{align-self:flex-start;background:transparent;color:#111}
-.bdtopup-card{display:flex;align-items:center;gap:13px;margin-top:14px;padding:13px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;color:#111;white-space:normal;width:100%;max-width:430px}
-.bdtopup-card img{width:65px;height:65px;object-fit:contain;border-radius:12px;flex-shrink:0}
-.bdtopup-info{min-width:0}
-.bdtopup-card h3{margin:0 0 5px;font-size:17px}
-.bdtopup-card a{display:inline-block;color:#087c42;font-size:13px;text-decoration:underline}
-.bdtopup-card p{margin:5px 0 0;color:#666;font-size:12px;line-height:1.5}
-.message-actions{display:flex;align-items:center;gap:10px;margin:-3px 0 13px 14px}
-.message-actions button{width:32px;height:32px;display:grid;place-items:center;border:0;background:transparent;color:#777;border-radius:7px;cursor:pointer;padding:6px}
-.message-actions button:hover{background:#eee;color:#111}
-.message-actions button.active{color:#10a37f}
-.message-actions svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.bottom{padding:8px 10px 90px;position:relative}
-.inputbox{max-width:760px;margin:auto;background:#fff;border:1px solid #ccc;border-radius:20px;display:flex;align-items:center;padding:8px;gap:7px}
-.attach-wrap{position:relative;flex-shrink:0}
-.attach-btn,.mic-btn{background:transparent;border:0;color:#111;width:38px;height:38px;border-radius:50%;font-size:25px;cursor:pointer;display:grid;place-items:center}
-.attach-btn:hover,.mic-btn:hover{background:#eee}
-.mic-btn.recording{background:#fee2e2;color:#dc2626;animation:micPulse 1s infinite}
-@keyframes micPulse{50%{box-shadow:0 0 0 7px #ef444433}}
-.attach-menu{
-  position:absolute;
-  left:0;
-  bottom:55px;
-  display:none;
-  width:280px;
-  padding:12px;
-  background:#fff;
-  border:1px solid #eee;
-  border-radius:20px;
-  box-shadow:0 8px 30px #0002;
-  z-index:100;
-}
+.message{padding:14px 16px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%;margin:10px 0}
+.user{align-self:flex-end;background:#f0f0f0;border-radius:16px}
+.assistant{align-self:flex-start}
+.bottom{padding:8px 10px 25px}
+.inputbox{max-width:760px;margin:auto;border:1px solid #ccc;border-radius:20px;display:flex;align-items:center;padding:8px;gap:7px}
+.attach-wrap{position:relative}
+.attach-btn,.mic-btn{background:transparent;border:0;width:38px;height:38px;border-radius:50%;font-size:24px}
+.attach-menu{position:absolute;left:0;bottom:55px;display:none;width:250px;padding:10px;background:white;border:1px solid #eee;border-radius:18px;box-shadow:0 8px 30px #0002;z-index:100}
 .attach-menu.open{display:block}
-.attach-menu button{
-  display:flex;
-  align-items:center;
-  gap:22px;
-  width:100%;
-  padding:15px 12px;
-  background:#fff;
-  border:0;
-  border-radius:14px;
-  color:#111;
-  text-align:left;
-  font-size:22px;
-  cursor:pointer;
-}
-.attach-menu button:hover{background:#f2f2f2}
-.attach-icon{
-  width:68px;
-  height:68px;
-  border-radius:50%;
-  background:#e9e9e9;
-  display:grid;
-  place-items:center;
-  font-size:34px;
-  flex-shrink:0;
- }
-textarea{flex:1;min-width:0;background:transparent;color:#111;border:0;outline:none;resize:none;font-size:16px;min-height:28px;max-height:130px;padding:7px;font-family:Arial,sans-serif}
-textarea::placeholder{color:#777}
-.send{background:#10a37f;border:0;color:white;width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer;flex-shrink:0}
-.send:disabled{opacity:.5;cursor:not-allowed}
+.attach-menu button{display:flex;align-items:center;gap:15px;width:100%;padding:13px;border:0;background:white;text-align:left;font-size:17px}
+textarea{flex:1;min-width:0;background:transparent;border:0;outline:none;resize:none;font-size:16px;min-height:28px;max-height:130px;padding:7px}
+.send{background:#10a37f;border:0;color:white;width:40px;height:40px;border-radius:50%;font-size:22px}
+.send:disabled{opacity:.5}
+.bdtopup-card{display:flex;align-items:center;gap:13px;margin-top:14px;padding:13px;border:1px solid #e5e7eb;border-radius:14px;width:100%;max-width:430px}
+.bdtopup-card img{width:65px;height:65px;object-fit:contain}
+.bdtopup-card a{color:#087c42}
 .voice-audio{display:block;max-width:100%;margin-top:8px}
+.message-actions{display:flex;gap:10px;margin:5px 0 12px}
+.message-actions button{border:0;background:transparent;padding:7px}
+#bdAiLogin{position:fixed;inset:0;z-index:99999;background:white;display:flex;align-items:center;justify-content:center;padding:20px}
+.bd-login-card{width:100%;max-width:390px;text-align:center;padding:30px 22px;border:1px solid #ddd;border-radius:20px}
+.bd-login-logo{width:65px;height:65px;background:#10a37f;color:white;border-radius:18px;display:grid;place-items:center;font-size:27px;font-weight:bold;margin:auto}
+.bd-google-btn{width:100%;padding:14px;background:white;border:1px solid #ccc;border-radius:10px;font-size:15px;font-weight:bold}
 @media(max-width:650px){
-.sidebar{position:fixed;z-index:5;left:-270px;top:0;bottom:0}
+.sidebar{position:fixed;z-index:5;left:-270px;top:0;bottom:0;transition:.25s}
 .sidebar.open{left:0}
 .suggestions{grid-template-columns:1fr}
 .welcome h1{font-size:23px}
-.bottom{padding:8px 15px 90px}
-.message{max-width:90%}
-.bdtopup-card{max-width:100%}
-.message-actions{gap:7px;margin-left:10px}
+.message{max-width:95%}
 }
 </style>
 </head>
 <body>
+
 <aside class="sidebar" id="sidebar">
 <button class="newchat" onclick="newChat()">＋ New Chat</button>
 <b style="color:#aaa;font-size:13px">Recent Chats</b>
 <div class="history" id="history"></div>
-<div class="profile">👤 My Account<br><small>BD AI User</small></div>
+<div class="profile">👤 BD AI User</div>
 </aside>
+
 <main class="main">
 <header class="topbar">
 <button class="menu" onclick="toggleMenu()">☰</button>
 <div class="brand">BD AI</div>
 </header>
+
 <section class="chat" id="chat">
 <div class="welcome" id="welcome">
 <div class="logo">BD</div>
@@ -128,245 +84,27 @@ textarea::placeholder{color:#777}
 </div>
 <div class="messages" id="messages"></div>
 </section>
+
 <footer class="bottom">
 <div class="inputbox">
 <div class="attach-wrap">
-<button class="attach-btn" type="button" aria-label="Add attachment" onclick="toggleAttachMenu(event)">＋</button>
-<div class="attach-menu" id="attachMenu">  <button type="button" onclick="chooseAttachment('cameraInput')">
-    <span class="attach-icon">📷</span>
-    <span>Camera</span>
-  </button>
-  <button type="button" onclick="chooseAttachment('photoInput')">
-    <span class="attach-icon">▧</span>
-    <span>Photos</span>
-  </button>
-  <button type="button" onclick="chooseAttachment('fileInput')">
-    <span class="attach-icon">📎</span>
-    <span>Files</span>
-  </button>
+<button class="attach-btn" onclick="toggleAttachMenu(event)">＋</button>
+<div class="attach-menu" id="attachMenu">
+<button onclick="chooseAttachment('cameraInput')">📷 Camera</button>
+<button onclick="chooseAttachment('photoInput')">▧ Photos</button>
+<button onclick="chooseAttachment('fileInput')">📎 Files</button>
 </div>
-
 </div>
 <textarea id="prompt" rows="1" placeholder="মেসেজ লিখুন..." onkeydown="handleKey(event)"></textarea>
-<button class="mic-btn" id="micBtn" type="button" aria-label="Microphone" onclick="toggleVoiceRecording()">
-<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-<rect x="9" y="2" width="6" height="13" rx="3"/>
-<path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
-<path d="M12 19v3m-4 0h8"/>
-</svg>
-</button>
-<button class="send" id="sendBtn" type="button" onclick="sendMessage()" aria-label="Send message">↑</button>
+<button class="mic-btn" id="micBtn" onclick="toggleVoiceRecording()">🎙️</button>
+<button class="send" id="sendBtn" onclick="sendMessage()">↑</button>
 </div>
 <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden onchange="attachmentChosen(this)">
 <input id="photoInput" type="file" accept="image/*" hidden onchange="attachmentChosen(this)">
-<input id="fileInput" type="file" hidden onchange="attachmentChosen(this)">
+<input id="fileInput" type="file" accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.xml" hidden onchange="attachmentChosen(this)">
 </footer>
 </main>
-<script>
-const API_URL='https://bd-ai-api.shohagkhan017500411.workers.dev/chat';
-const VOICE_URL='https://bd-ai-api.shohagkhan017500411.workers.dev/voice';
-const IMAGE_URL='https://bd-ai-api.shohagkhan017500411.workers.dev/image';
-const VIDEO_URL='https://bd-ai-api.shohagkhan017500411.workers.dev/video';
-const BD_TOPUP_URL='https://shohagkhan017500411-wq.github.io/BD-TOP-UP/';
-const BD_TOPUP_LOGO='https://shohagkhan017500411-wq.github.io/BD-TOP-UP/launchericon-512x512.png';
-let chats=[],current=null,sending=false;
-let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceStartedAt=0;
 
-function isBDTopUpRelated(answer,question){
-return /bd\s*[-]?\s*top\s*[-]?\s*up|bdtopup|বিডি\s*টপ\s*আপ/i.test((answer||'')+' '+(question||''));
-}
-function addBDTopUpCard(el,answer,question){
-if(!isBDTopUpRelated(answer,question))return;
-const card=document.createElement('div');card.className='bdtopup-card';
-const logo=document.createElement('img');logo.src=BD_TOPUP_LOGO;logo.alt='BD TOP UP Logo';
-const info=document.createElement('div');info.className='bdtopup-info';
-const title=document.createElement('h3');title.textContent='BD TOP UP';
-const link=document.createElement('a');link.href=BD_TOPUP_URL;link.target='_blank';link.rel='noopener noreferrer';link.textContent='ওয়েবসাইটে ঢুকুন ↗';
-const description=document.createElement('p');description.textContent='বাংলাদেশের অনলাইন গেম টপ-আপ ওয়েবসাইট';
-info.append(title,link,description);card.append(logo,info);el.appendChild(card);
-}
-function addMessageActions(box,text,question){
-const actions=document.createElement('div');actions.className='message-actions';
-const icons=[
-{name:'copy',path:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'},
-{name:'like',path:'<path d="M7 10v12H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h3z"/><path d="M7 10l5-8 1 1v5h6a2 2 0 0 1 2 2l-2 10a2 2 0 0 1-2 2H7"/>'},
-{name:'dislike',path:'<path d="M7 14V2H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3z"/><path d="M7 14l5 8 1-1v-5h6a2 2 0 0 0 2-2l-2-10a2 2 0 0 0-2-2H7"/>'},
-{name:'speaker',path:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>'},
-{name:'retry',path:'<path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12"/><path d="M4 12l2.8 5a7 7 0 0 0 11.6-2"/>'},
-{name:'more',path:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'}
-];
-icons.forEach(item=>{
-const btn=document.createElement('button');btn.type='button';btn.title=item.name;btn.setAttribute('aria-label',item.name);btn.innerHTML='<svg viewBox="0 0 24 24">'+item.path+'</svg>';
-btn.onclick=async()=>{
-if(item.name==='copy'){try{await navigator.clipboard.writeText(text);btn.classList.add('active')}catch(e){alert('কপি করা যায়নি।')}}
-if(item.name==='like'||item.name==='dislike'){btn.classList.toggle('active');const other=actions.querySelector('[aria-label="'+(item.name==='like'?'dislike':'like')+'"]');if(other)other.classList.remove('active')}
-if(item.name==='speaker'&&'speechSynthesis'in window){speechSynthesis.cancel();const speech=new SpeechSynthesisUtterance(text);speech.lang='bn-BD';speechSynthesis.speak(speech);btn.classList.add('active');speech.onend=()=>btn.classList.remove('active')}
-if(item.name==='retry'&&question){document.getElementById('prompt').value=question;sendMessage()}
-if(item.name==='more')alert('BD AI — আরও অপশন পরে যোগ করা হবে।');
-};
-actions.appendChild(btn);
-});
-box.appendChild(actions);
-}
-function toggleMenu(){document.getElementById('sidebar').classList.toggle('open')}
-function toggleAttachMenu(event){event.stopPropagation();document.getElementById('attachMenu').classList.toggle('open')}
-function chooseAttachment(id){document.getElementById('attachMenu').classList.remove('open');document.getElementById(id).click()}
-function attachmentChosen(input){if(input.files&&input.files[0])alert('ফাইল নির্বাচন হয়েছে: '+input.files[0].name+'\nফাইল AI-তে পাঠানোর সুবিধা এখনো সংযুক্ত করা হয়নি।');input.value=''}
-document.addEventListener('click',function(event){
-const menu=document.getElementById('attachMenu'),wrap=document.querySelector('.attach-wrap');
-if(menu&&wrap&&!wrap.contains(event.target))menu.classList.remove('open');
-const sidebar=document.getElementById('sidebar'),button=document.querySelector('.topbar .menu');
-if(sidebar.classList.contains('open')&&!sidebar.contains(event.target)&&button&&!button.contains(event.target))sidebar.classList.remove('open');
-});
-function newChat(){if(sending)return;current=null;document.getElementById('messages').innerHTML='';document.getElementById('welcome').style.display='block';document.getElementById('prompt').value='';document.getElementById('sidebar').classList.remove('open')}
-function suggest(text){document.getElementById('prompt').value=text;sendMessage()}
-function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}}
-function addMessage(role,text,question=''){
-const box=document.createElement('div');box.className='message '+role;box.textContent=text;
-if(role==='assistant'){addBDTopUpCard(box,text,question);addMessageActions(box,text,question)}
-document.getElementById('messages').appendChild(box);
-const chat=document.getElementById('chat');chat.scrollTop=chat.scrollHeight;
-}
-function addVoiceBubble(url,transcript,duration){
-const box=document.createElement('div');box.className='message user';
-const label=document.createElement('div');label.textContent='🎤 ভয়েস মেসেজ ('+duration+' সেকেন্ড)';
-const audio=document.createElement('audio');audio.controls=true;audio.src=url;audio.className='voice-audio';
-const words=document.createElement('div');words.textContent=transcript;words.style.marginTop='8px';
-box.append(label,audio,words);document.getElementById('messages').appendChild(box);
-document.getElementById('chat').scrollTop=document.getElementById('chat').scrollHeight;
-}
-function toggleVoiceRecording(){
-if(voiceRecorder&&voiceRecorder.state==='recording'){voiceRecorder.stop();return}
-if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert('এই ব্রাউজারে ভয়েস রেকর্ডিং সমর্থিত নয়। Chrome দিয়ে চেষ্টা করো।');return}
-navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
-voiceStream=stream;voiceChunks=[];
-let options={};
-if(MediaRecorder.isTypeSupported('audio/webm;codecs=opus'))options.mimeType='audio/webm;codecs=opus';
-else if(MediaRecorder.isTypeSupported('audio/webm'))options.mimeType='audio/webm';
-voiceRecorder=new MediaRecorder(stream,options);
-voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data)};
-voiceRecorder.onstop=()=>{
-const blob=new Blob(voiceChunks,{type:voiceRecorder.mimeType||'audio/webm'});
-const duration=Math.max(1,Math.round((Date.now()-voiceStartedAt)/1000));
-stream.getTracks().forEach(t=>t.stop());voiceStream=null;
-const btn=document.getElementById('micBtn');btn.classList.remove('recording');btn.title='ভয়েস রেকর্ড';
-if(blob.size>4*1024*1024){alert('অডিও ৪ MB-এর বেশি হয়েছে। ছোট করে রেকর্ড করো।');return}
-if(blob.size<1000){alert('রেকর্ডিং পাওয়া যায়নি। আবার চেষ্টা করো।');return}
-sendVoiceMessage(blob,duration);
-};
-voiceStartedAt=Date.now();voiceRecorder.start();
-const btn=document.getElementById('micBtn');btn.classList.add('recording');btn.title='রেকর্ড বন্ধ করতে চাপ দিন';
-}).catch(()=>alert('মাইক্রোফোন ব্যবহারের অনুমতি দাও, তারপর আবার চেষ্টা করো।'));
-}
-async function sendVoiceMessage(blob,duration){
-if(sending)return;
-if(!current){current={title:'ভয়েস চ্যাট',messages:[]};chats.unshift(current);renderHistory()}
-document.getElementById('welcome').style.display='none';
-const sendBtn=document.getElementById('sendBtn');sending=true;sendBtn.disabled=true;
-const loading=document.createElement('div');loading.className='message assistant';loading.textContent='🎧 কথা বুঝে উত্তর তৈরি হচ্ছে...';document.getElementById('messages').appendChild(loading);
-try{
-const form=new FormData();form.append('audio',blob,'voice.webm');
-form.append('messages',JSON.stringify(current.messages.slice(-8).map(m=>({role:m.role,content:m.text}))));
-const response=await fetch(VOICE_URL,{method:'POST',body:form});
-const data=await response.json();if(!response.ok)throw new Error(data.error||'Voice service error');
-const transcript=(data.transcript||'').toString().trim();
-const reply=(data.reply||'দুঃখিত, উত্তর পাওয়া যায়নি।').toString();
-if(!transcript)throw new Error('কথা শনাক্ত করা যায়নি।');
-const audioUrl=URL.createObjectURL(blob);
-current.messages.push({role:'user',text:transcript,audioUrl:audioUrl,duration:duration});
-loading.remove();addVoiceBubble(audioUrl,transcript,duration);
-current.messages.push({role:'assistant',text:reply});addMessage('assistant',reply,transcript);
-}catch(err){
-loading.remove();const msg='ভয়েস পাঠানো যায়নি: '+(err.message||'আবার চেষ্টা করো।');
-current.messages.push({role:'assistant',text:msg});addMessage('assistant',msg);
-}finally{sending=false;sendBtn.disabled=false}
-}
-
-function detectMediaIntent(text){
- const wants=/(বানাও|বানিয়ে দাও|তৈরি|করো|দাও|লাগবে|চাই|দরকার|make|create|generate|design|produce)/i.test(text);
- if(!wants)return null;
- if(/(ভিডিও|video|clip|রিলস|reels|animation|অ্যানিমেশন)/i.test(text))return 'video';
- if(/(ছবি|ফটো|photo|image|picture|wallpaper|লোগো|logo)/i.test(text))return 'image';
- return null;
-}
-function addGeneratedMedia(kind,url,description){
- const box=document.createElement('div');box.className='message assistant';
- const label=document.createElement('div');label.textContent=kind==='image'?'🖼️ তৈরি করা ছবি':'🎬 তৈরি করা ভিডিও';
- label.style.fontWeight='bold';label.style.marginBottom='8px';
- let media;
- if(kind==='image'){
-  media=document.createElement('img');media.src=url;media.alt=description||'BD AI generated image';
-  media.style.cssText='display:block;max-width:100%;max-height:520px;border-radius:14px;object-fit:contain';
- }else{
-  media=document.createElement('video');media.src=url;media.controls=true;media.playsInline=true;
-  media.style.cssText='display:block;width:100%;max-width:600px;max-height:520px;border-radius:14px;background:#111';
- }
- const link=document.createElement('a');link.href=url;link.download=kind==='image'?'bd-ai-image.jpg':'bd-ai-video.mp4';
- link.textContent='⬇️ সংরক্ষণ করুন';link.style.cssText='display:inline-block;margin-top:10px;color:#087c42';
- box.append(label,media,link);document.getElementById('messages').appendChild(box);
- const chat=document.getElementById('chat');chat.scrollTop=chat.scrollHeight;
-}
-
-async function sendMessage(){
-if(sending)return;
-const input=document.getElementById('prompt'),text=input.value.trim();if(!text)return;
-if(!current){current={title:text.slice(0,30),messages:[]};chats.unshift(current);renderHistory()}
-input.value='';document.getElementById('welcome').style.display='none';
-current.messages.push({role:'user',text:text});addMessage('user',text);
-sending=true;const sendBtn=document.getElementById('sendBtn');sendBtn.disabled=true;
-const loading=document.createElement('div');loading.className='message assistant';loading.textContent='উত্তর তৈরি হচ্ছে...';document.getElementById('messages').appendChild(loading);
-try{
-const mediaKind=detectMediaIntent(text);
-if(mediaKind){
- const notice=mediaKind==='video'
-  ? '৫ সেকেন্ডের 720p AI ভিডিও তৈরির আনুমানিক খরচ $0.15। Cloudflare বিলিং চালু থাকলে চার্জ হতে পারে। চালাব?'
-  : 'AI ছবি তৈরি করতে Cloudflare AI ব্যবহার হবে। তৈরি করব?';
- if(!window.confirm(notice)){loading.remove();const answer='ঠিক আছে, তৈরি করা হয়নি। চাইলে পরে আবার বলো।';current.messages.push({role:'assistant',text:answer});addMessage('assistant',answer,text);return;}
- const endpoint=mediaKind==='image'?IMAGE_URL:VIDEO_URL;
- const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:text})});
- const data=await response.json();if(!response.ok)throw new Error(data.error||'মিডিয়া তৈরি করা যায়নি');
- const mediaUrl=mediaKind==='image'?(data.image||data.dataURI):data.video;
- if(!mediaUrl)throw new Error('মিডিয়া পাওয়া যায়নি। আবার চেষ্টা করো।');
- const answer=mediaKind==='image'?'তোমার বর্ণনা অনুযায়ী ছবিটি তৈরি করেছি।':'তোমার বর্ণনা অনুযায়ী ভিডিওটি তৈরি করেছি।';
- loading.remove();current.messages.push({role:'assistant',text:answer,mediaType:mediaKind,mediaUrl:mediaUrl});
- addMessage('assistant',answer,text);addGeneratedMedia(mediaKind,mediaUrl,text);return;
-}
-const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:current.messages.slice(-8).map(m=>({role:m.role,content:m.text}))})});
-const data=await response.json();if(!response.ok)throw new Error(data.error||'Server error');
-const answer=(data.reply||data.response||data.result?.response||'দুঃখিত, উত্তর পাওয়া যায়নি।').toString();
-loading.remove();current.messages.push({role:'assistant',text:answer});addMessage('assistant',answer,text);
-}catch(error){
-loading.remove();
-const detail=(error&&error.message)?error.message:String(error||'Unknown error');
-const answer='সমস্যা হয়েছে: '+detail;
-current.messages.push({role:'assistant',text:answer});
-addMessage('assistant',answer,text);
-}finally{sending=false;sendBtn.disabled=false;input.focus()}
-}
-
-function renderHistory(){
-const history=document.getElementById('history');history.innerHTML='';
-chats.forEach((chat,index)=>{const button=document.createElement('button');button.textContent='💬 '+chat.title;button.onclick=()=>openChat(index);history.appendChild(button)});
-}
-function openChat(index){
-if(sending)return;current=chats[index];
-document.getElementById('welcome').style.display='none';document.getElementById('messages').innerHTML='';
-current.messages.forEach((m,i)=>{
-const previousMessage=m.role==='assistant'&&i>0?current.messages[i-1].text:'';
-if(m.audioUrl)addVoiceBubble(m.audioUrl,m.text,m.duration||0);
-else {addMessage(m.role,m.text,previousMessage);if(m.mediaType&&m.mediaUrl)addGeneratedMedia(m.mediaType,m.mediaUrl,m.text);}
-});
-document.getElementById('sidebar').classList.remove('open');
-}
-</script>
-
-<style>
-#bdAiLogin{position:fixed;inset:0;z-index:99999;background:white;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Arial,sans-serif}
-.bd-login-card{width:100%;max-width:390px;text-align:center;padding:30px 22px;border:1px solid #ddd;border-radius:20px}
-.bd-login-logo{width:65px;height:65px;background:#10a37f;color:white;border-radius:18px;display:grid;place-items:center;font-size:27px;font-weight:bold;margin:0 auto 18px}
-.bd-google-btn{width:100%;padding:14px;background:white;border:1px solid #ccc;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer}
-#bdLoginStatus{font-size:12px;color:#666;margin-top:15px}
-</style>
 <div id="bdAiLogin">
 <div class="bd-login-card">
 <div class="bd-login-logo">BD</div>
@@ -376,9 +114,260 @@ document.getElementById('sidebar').classList.remove('open');
 <div id="bdLoginStatus">শুধু Google Login</div>
 </div>
 </div>
+
+<script>
+const API_URL='https://bd-ai-api.shohagkhan017500411.workers.dev/chat';
+const VOICE_URL='https://bd-ai-api.shohagkhan017500411.workers.dev/voice';
+const IMAGE_URL='https://bd-ai-api.shohagkhan017500411.workers.dev/image';
+const VIDEO_URL='https://bd-ai-api.shohagkhan017500411.workers.dev/video';
+const VISION_URL='https://bd-ai-api.shohagkhan017500411.workers.dev/vision';
+const BD_TOPUP_URL='https://shohagkhan017500411-wq.github.io/BD-TOP-UP/';
+const BD_TOPUP_LOGO=BD_TOPUP_URL+'launchericon-512x512.png';
+
+let chats=[],current=null,sending=false,pendingAttachment=null;
+let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceStartedAt=0;
+
+function toggleMenu(){document.getElementById('sidebar').classList.toggle('open')}
+function toggleAttachMenu(e){e.stopPropagation();document.getElementById('attachMenu').classList.toggle('open')}
+function chooseAttachment(id){document.getElementById('attachMenu').classList.remove('open');document.getElementById(id).click()}
+function newChat(){
+if(sending)return;
+current=null;pendingAttachment=null;
+document.getElementById('messages').innerHTML='';
+document.getElementById('welcome').style.display='block';
+document.getElementById('prompt').value='';
+}
+function suggest(t){document.getElementById('prompt').value=t;sendMessage()}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}}
+
+document.addEventListener('click',e=>{
+const menu=document.getElementById('attachMenu');
+if(!e.target.closest('.attach-wrap'))menu.classList.remove('open');
+});
+
+function attachmentChosen(input){
+const file=input.files&&input.files[0];
+if(!file){input.value='';return}
+const image=file.type.startsWith('image/');
+const pdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name);
+const txt=/\.(txt|md|csv|json|html|xml)$/i.test(file.name);
+if(!image&&!pdf&&!txt){alert('ছবি, PDF, TXT, MD, CSV, JSON, HTML বা XML ফাইল নির্বাচন করো।');input.value='';return}
+if(file.size>4*1024*1024){alert('ফাইল ৪ MB-এর কম হতে হবে।');input.value='';return}
+pendingAttachment=file;
+alert('ফাইল যুক্ত হয়েছে: '+file.name+'\nএখন প্রশ্ন লিখে Send চাপো।');
+input.value='';
+}
+
+async function attachmentToText(file){
+if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){
+const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
+pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
+const pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+if(pdf.numPages>15)throw new Error('PDF সর্বোচ্চ ১৫ পৃষ্ঠা হতে পারে।');
+let output='';
+for(let i=1;i<=pdf.numPages;i++){
+const page=await pdf.getPage(i);
+const content=await page.getTextContent();
+output+=content.items.map(x=>x.str||'').join(' ')+'\n';
+}
+if(!output.trim())throw new Error('PDF থেকে লেখা পড়া যায়নি।');
+return output.slice(0,16000);
+}
+const value=await file.text();
+if(!value.trim())throw new Error('ফাইলটি খালি।');
+return value.slice(0,16000);
+}
+
+function fileAsBase64(file){
+return new Promise((resolve,reject)=>{
+const reader=new FileReader();
+reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');
+reader.onerror=()=>reject(new Error('ছবি পড়া যায়নি।'));
+reader.readAsDataURL(file);
+});
+}
+
+function addBDTopUpCard(el,answer,question){
+if(!/bd\s*[-]?\s*top\s*[-]?\s*up|বিডি\s*টপ\s*আপ/i.test(answer+' '+question))return;
+const card=document.createElement('div');card.className='bdtopup-card';
+const img=document.createElement('img');img.src=BD_TOPUP_LOGO;
+const info=document.createElement('div');
+info.innerHTML='<h3>BD TOP UP</h3><a target="_blank" rel="noopener" href="'+BD_TOPUP_URL+'">ওয়েবসাইটে ঢুকুন ↗</a><p>বাংলাদেশের অনলাইন গেম টপ-আপ ওয়েবসাইট</p>';
+card.append(img,info);el.append(card);
+}
+
+function addMessage(role,text,question=''){
+const box=document.createElement('div');box.className='message '+role;box.textContent=text;
+if(role==='assistant'){
+addBDTopUpCard(box,text,question);
+const actions=document.createElement('div');actions.className='message-actions';
+const copy=document.createElement('button');copy.textContent='📋';copy.title='Copy';
+copy.onclick=()=>navigator.clipboard.writeText(text).catch(()=>alert('কপি করা যায়নি'));
+const speak=document.createElement('button');speak.textContent='🔊';speak.title='Read aloud';
+speak.onclick=()=>{speechSynthesis.cancel();const s=new SpeechSynthesisUtterance(text);s.lang='bn-BD';speechSynthesis.speak(s)};
+actions.append(copy,speak);box.append(actions);
+}
+document.getElementById('messages').append(box);
+document.getElementById('chat').scrollTop=document.getElementById('chat').scrollHeight;
+}
+
+function addGeneratedMedia(kind,url,description){
+const box=document.createElement('div');box.className='message assistant';
+const label=document.createElement('b');label.textContent=kind==='image'?'🖼️ তৈরি করা ছবি':'🎬 তৈরি করা ভিডিও';
+let media;
+if(kind==='image'){media=document.createElement('img');media.src=url;media.style.cssText='display:block;max-width:100%;max-height:520px;border-radius:14px'}
+else{media=document.createElement('video');media.src=url;media.controls=true;media.playsInline=true;media.style.cssText='display:block;width:100%;max-width:600px;border-radius:14px;background:#111'}
+const link=document.createElement('a');link.href=url;link.download=kind==='image'?'bd-ai-image.jpg':'bd-ai-video.mp4';link.textContent='⬇️ সংরক্ষণ করুন';
+box.append(label,media,link);document.getElementById('messages').append(box);
+}
+
+function detectMediaIntent(text){
+const wants=/(বানাও|বানিয়ে দাও|তৈরি|করো|দাও|চাই|make|create|generate|design)/i.test(text);
+if(!wants)return null;
+if(/(ভিডিও|video|clip|রিলস|reels|animation)/i.test(text))return 'video';
+if(/(ছবি|ফটো|photo|image|picture|wallpaper|লোগো|logo)/i.test(text))return 'image';
+return null;
+}
+
+async function sendMessage(){
+if(sending)return;
+const input=document.getElementById('prompt');
+const text=input.value.trim();
+const file=pendingAttachment;
+if(!text&&!file)return;
+
+const shownText=text||(file?'এই ফাইলটি বিশ্লেষণ করো: '+file.name:'');
+if(!current){current={title:(text||file.name).slice(0,30),messages:[]};chats.unshift(current);renderHistory()}
+input.value='';
+document.getElementById('welcome').style.display='none';
+current.messages.push({role:'user',text:shownText});
+addMessage('user',file?'📎 '+file.name+'\n'+text:text);
+
+sending=true;
+const sendBtn=document.getElementById('sendBtn');sendBtn.disabled=true;
+const loading=document.createElement('div');loading.className='message assistant';loading.textContent='উত্তর তৈরি হচ্ছে...';document.getElementById('messages').append(loading);
+
+try{
+if(file){
+let response;
+if(file.type.startsWith('image/')){
+const image=await fileAsBase64(file);
+response=await fetch(VISION_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+prompt:text||'এই ছবিটি বিশ্লেষণ করে বিস্তারিত বলো।',
+image:image,mimeType:file.type
+})});
+}else{
+const extracted=await attachmentToText(file);
+const promptText='ফাইল: '+file.name+'\nফাইলের বিষয়বস্তু:\n'+extracted+'\nব্যবহারকারীর প্রশ্ন: '+(text||'ফাইলটি সংক্ষেপে বুঝিয়ে দাও।');
+response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:promptText}]})});
+}
+const data=await response.json();
+if(!response.ok)throw new Error(data.error||'ফাইল বিশ্লেষণ করা যায়নি');
+const answer=(data.reply||data.response||data.result?.response||'উত্তর পাওয়া যায়নি।').toString();
+loading.remove();pendingAttachment=null;
+current.messages.push({role:'assistant',text:answer});
+addMessage('assistant',answer,shownText);
+return;
+}
+
+const mediaKind=detectMediaIntent(text);
+if(mediaKind){
+const notice=mediaKind==='video'?'৫ সেকেন্ডের 720p ভিডিও তৈরিতে আনুমানিক $0.15 খরচ হতে পারে। চালাব?':'AI ছবি তৈরি করতে Cloudflare AI ব্যবহার হবে। তৈরি করব?';
+if(!confirm(notice)){
+loading.remove();const answer='ঠিক আছে, তৈরি করা হয়নি।';current.messages.push({role:'assistant',text:answer});addMessage('assistant',answer,text);return;
+}
+const endpoint=mediaKind==='image'?IMAGE_URL:VIDEO_URL;
+const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:text})});
+const data=await response.json();
+if(!response.ok)throw new Error(data.error||'মিডিয়া তৈরি করা যায়নি');
+const url=mediaKind==='image'?(data.image||data.dataURI):data.video;
+if(!url)throw new Error('মিডিয়া পাওয়া যায়নি।');
+const answer=mediaKind==='image'?'তোমার বর্ণনা অনুযায়ী ছবিটি তৈরি করেছি।':'তোমার বর্ণনা অনুযায়ী ভিডিওটি তৈরি করেছি।';
+loading.remove();current.messages.push({role:'assistant',text:answer,mediaType:mediaKind,mediaUrl:url});
+addMessage('assistant',answer,text);addGeneratedMedia(mediaKind,url,text);return;
+}
+
+const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:current.messages.slice(-8).map(m=>({role:m.role,content:m.text}))})});
+const data=await response.json();
+if(!response.ok)throw new Error(data.error||'Server error');
+const answer=(data.reply||data.response||data.result?.response||'দুঃখিত, উত্তর পাওয়া যায়নি।').toString();
+loading.remove();current.messages.push({role:'assistant',text:answer});addMessage('assistant',answer,text);
+
+}catch(error){
+loading.remove();
+const answer='সমস্যা হয়েছে: '+(error.message||String(error));
+current.messages.push({role:'assistant',text:answer});addMessage('assistant',answer,shownText);
+}finally{
+sending=false;sendBtn.disabled=false;input.focus();
+}
+}
+
+function renderHistory(){
+const history=document.getElementById('history');history.innerHTML='';
+chats.forEach((chat,index)=>{
+const button=document.createElement('button');button.textContent='💬 '+chat.title;
+button.onclick=()=>openChat(index);history.append(button);
+});
+}
+function openChat(index){
+if(sending)return;
+current=chats[index];document.getElementById('welcome').style.display='none';
+document.getElementById('messages').innerHTML='';
+current.messages.forEach((m,i)=>{
+addMessage(m.role,m.text,i>0?current.messages[i-1].text:'');
+if(m.mediaType&&m.mediaUrl)addGeneratedMedia(m.mediaType,m.mediaUrl,m.text);
+});
+document.getElementById('sidebar').classList.remove('open');
+}
+
+async function toggleVoiceRecording(){
+if(voiceRecorder&&voiceRecorder.state==='recording'){voiceRecorder.stop();return}
+if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert('এই ব্রাউজারে ভয়েস রেকর্ডিং সমর্থিত নয়।');return}
+try{
+const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+voiceStream=stream;voiceChunks=[];
+voiceRecorder=new MediaRecorder(stream);
+voiceRecorder.ondataavailable=e=>{if(e.data.size)voiceChunks.push(e.data)};
+voiceRecorder.onstop=()=>{
+const blob=new Blob(voiceChunks,{type:voiceRecorder.mimeType||'audio/webm'});
+stream.getTracks().forEach(t=>t.stop());voiceStream=null;
+document.getElementById('micBtn').textContent='🎙️';
+if(blob.size>4*1024*1024){alert('অডিও ৪ MB-এর বেশি।');return}
+sendVoiceMessage(blob);
+};
+voiceRecorder.start();document.getElementById('micBtn').textContent='⏹️';
+}catch(e){alert('মাইক্রোফোনের অনুমতি দাও।')}
+}
+
+async function sendVoiceMessage(blob){
+if(sending)return;
+if(!current){current={title:'ভয়েস চ্যাট',messages:[]};chats.unshift(current);renderHistory()}
+document.getElementById('welcome').style.display='none';
+sending=true;document.getElementById('sendBtn').disabled=true;
+const loading=document.createElement('div');loading.className='message assistant';loading.textContent='🎧 কথা বুঝে উত্তর তৈরি হচ্ছে...';document.getElementById('messages').append(loading);
+try{
+const form=new FormData();form.append('audio',blob,'voice.webm');
+form.append('messages',JSON.stringify(current.messages.slice(-8).map(m=>({role:m.role,content:m.text}))));
+const response=await fetch(VOICE_URL,{method:'POST',body:form});
+const data=await response.json();if(!response.ok)throw new Error(data.error||'Voice service error');
+const transcript=(data.transcript||'').toString().trim();
+const reply=(data.reply||'দুঃখিত, উত্তর পাওয়া যায়নি।').toString();
+if(!transcript)throw new Error('কথা শনাক্ত করা যায়নি।');
+loading.remove();
+current.messages.push({role:'user',text:transcript});
+addMessage('user','🎤 '+transcript);
+current.messages.push({role:'assistant',text:reply});addMessage('assistant',reply,transcript);
+}catch(e){
+loading.remove();const msg='ভয়েস পাঠানো যায়নি: '+e.message;
+current.messages.push({role:'assistant',text:msg});addMessage('assistant',msg);
+}finally{sending=false;document.getElementById('sendBtn').disabled=false}
+}
+</script>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
 const firebaseConfig={
 apiKey:"AIzaSyD3inLSPyOyO1vmPJO-gY99ktzdgP58UiU",
 authDomain:"bd-top-up-7cc7b.firebaseapp.com",
@@ -388,20 +377,27 @@ messagingSenderId:"106650467176",
 appId:"1:106650467176:web:204865206e7a9e3ad2b4dd",
 measurementId:"G-H6S8HE3CNV"
 };
-const app=initializeApp(firebaseConfig),auth=getAuth(app),provider=new GoogleAuthProvider();
-const login=document.getElementById("bdAiLogin"),btn=document.getElementById("bdGoogleBtn"),status=document.getElementById("bdLoginStatus");
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const provider=new GoogleAuthProvider();
+const login=document.getElementById('bdAiLogin');
+const btn=document.getElementById('bdGoogleBtn');
+const status=document.getElementById('bdLoginStatus');
+
 btn.onclick=async()=>{
-btn.disabled=true;status.textContent="Google Login হচ্ছে...";
+btn.disabled=true;status.textContent='Google Login হচ্ছে...';
 try{await signInWithPopup(auth,provider)}
-catch(e){status.textContent="Login হয়নি: "+e.message;btn.disabled=false}
+catch(e){status.textContent='Login হয়নি: '+e.message;btn.disabled=false}
 };
+
 await setPersistence(auth,browserLocalPersistence);
 onAuthStateChanged(auth,user=>{
 if(user){
-login.style.display="none";
-const profile=document.querySelector(".profile");
-if(profile)profile.innerHTML="👤 "+(user.displayName||"BD AI User")+"<br><small>"+(user.email||"")+"</small>";
-}else login.style.display="flex";
+login.style.display='none';
+const profile=document.querySelector('.profile');
+if(profile)profile.innerHTML='👤 '+(user.displayName||'BD AI User')+'<br><small>'+user.email+'</small>';
+}else login.style.display='flex';
 });
 </script>
 </body>
