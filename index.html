@@ -121,6 +121,8 @@ textarea::placeholder{color:#777}
 <script>
 const API_URL='https://bd-ai-api.shohagkhan017500411.workers.dev/chat';
 const VOICE_URL='https://bd-ai-api.shohagkhan017500411.workers.dev/voice';
+const IMAGE_URL='https://bd-ai-api.shohagkhan017500411.workers.dev/image';
+const VIDEO_URL='https://bd-ai-api.shohagkhan017500411.workers.dev/video';
 const BD_TOPUP_URL='https://shohagkhan017500411-wq.github.io/BD-TOP-UP/';
 const BD_TOPUP_LOGO='https://shohagkhan017500411-wq.github.io/BD-TOP-UP/launchericon-512x512.png';
 let chats=[],current=null,sending=false;
@@ -235,6 +237,32 @@ loading.remove();const msg='ভয়েস পাঠানো যায়নি: '+(
 current.messages.push({role:'assistant',text:msg});addMessage('assistant',msg);
 }finally{sending=false;sendBtn.disabled=false}
 }
+
+function detectMediaIntent(text){
+ const wants=/(বানাও|বানিয়ে দাও|তৈরি|করো|দাও|লাগবে|চাই|দরকার|make|create|generate|design|produce)/i.test(text);
+ if(!wants)return null;
+ if(/(ভিডিও|video|clip|রিলস|reels|animation|অ্যানিমেশন)/i.test(text))return 'video';
+ if(/(ছবি|ফটো|photo|image|picture|wallpaper|লোগো|logo)/i.test(text))return 'image';
+ return null;
+}
+function addGeneratedMedia(kind,url,description){
+ const box=document.createElement('div');box.className='message assistant';
+ const label=document.createElement('div');label.textContent=kind==='image'?'🖼️ তৈরি করা ছবি':'🎬 তৈরি করা ভিডিও';
+ label.style.fontWeight='bold';label.style.marginBottom='8px';
+ let media;
+ if(kind==='image'){
+  media=document.createElement('img');media.src=url;media.alt=description||'BD AI generated image';
+  media.style.cssText='display:block;max-width:100%;max-height:520px;border-radius:14px;object-fit:contain';
+ }else{
+  media=document.createElement('video');media.src=url;media.controls=true;media.playsInline=true;
+  media.style.cssText='display:block;width:100%;max-width:600px;max-height:520px;border-radius:14px;background:#111';
+ }
+ const link=document.createElement('a');link.href=url;link.download=kind==='image'?'bd-ai-image.jpg':'bd-ai-video.mp4';
+ link.textContent='⬇️ সংরক্ষণ করুন';link.style.cssText='display:inline-block;margin-top:10px;color:#087c42';
+ box.append(label,media,link);document.getElementById('messages').appendChild(box);
+ const chat=document.getElementById('chat');chat.scrollTop=chat.scrollHeight;
+}
+
 async function sendMessage(){
 if(sending)return;
 const input=document.getElementById('prompt'),text=input.value.trim();if(!text)return;
@@ -244,6 +272,21 @@ current.messages.push({role:'user',text:text});addMessage('user',text);
 sending=true;const sendBtn=document.getElementById('sendBtn');sendBtn.disabled=true;
 const loading=document.createElement('div');loading.className='message assistant';loading.textContent='উত্তর তৈরি হচ্ছে...';document.getElementById('messages').appendChild(loading);
 try{
+const mediaKind=detectMediaIntent(text);
+if(mediaKind){
+ const notice=mediaKind==='video'
+  ? '৫ সেকেন্ডের 720p AI ভিডিও তৈরির আনুমানিক খরচ $0.15। Cloudflare বিলিং চালু থাকলে চার্জ হতে পারে। চালাব?'
+  : 'AI ছবি তৈরি করতে Cloudflare AI ব্যবহার হবে। তৈরি করব?';
+ if(!window.confirm(notice)){loading.remove();const answer='ঠিক আছে, তৈরি করা হয়নি। চাইলে পরে আবার বলো।';current.messages.push({role:'assistant',text:answer});addMessage('assistant',answer,text);return;}
+ const endpoint=mediaKind==='image'?IMAGE_URL:VIDEO_URL;
+ const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:text})});
+ const data=await response.json();if(!response.ok)throw new Error(data.error||'মিডিয়া তৈরি করা যায়নি');
+ const mediaUrl=mediaKind==='image'?(data.image||data.dataURI):data.video;
+ if(!mediaUrl)throw new Error('মিডিয়া পাওয়া যায়নি। আবার চেষ্টা করো।');
+ const answer=mediaKind==='image'?'তোমার বর্ণনা অনুযায়ী ছবিটি তৈরি করেছি।':'তোমার বর্ণনা অনুযায়ী ভিডিওটি তৈরি করেছি।';
+ loading.remove();current.messages.push({role:'assistant',text:answer,mediaType:mediaKind,mediaUrl:mediaUrl});
+ addMessage('assistant',answer,text);addGeneratedMedia(mediaKind,mediaUrl,text);return;
+}
 const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:current.messages.slice(-8).map(m=>({role:m.role,content:m.text}))})});
 const data=await response.json();if(!response.ok)throw new Error(data.error||'Server error');
 const answer=(data.reply||data.response||data.result?.response||'দুঃখিত, উত্তর পাওয়া যায়নি।').toString();
@@ -263,7 +306,7 @@ document.getElementById('welcome').style.display='none';document.getElementById(
 current.messages.forEach((m,i)=>{
 const previousMessage=m.role==='assistant'&&i>0?current.messages[i-1].text:'';
 if(m.audioUrl)addVoiceBubble(m.audioUrl,m.text,m.duration||0);
-else addMessage(m.role,m.text,previousMessage);
+else {addMessage(m.role,m.text,previousMessage);if(m.mediaType&&m.mediaUrl)addGeneratedMedia(m.mediaType,m.mediaUrl,m.text);}
 });
 document.getElementById('sidebar').classList.remove('open');
 }
