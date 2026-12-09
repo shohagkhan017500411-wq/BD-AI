@@ -67,17 +67,17 @@ padding:7px 12px;border-radius:20px;font-size:13px}
 
 <!-- HOME -->
 <section id="home" class="page active home">
-  <h1>Hello! 👋</h1>
-  <h2>How can I help?</h2>
-  <p>Tell us your idea, BD AI will help you.</p>
-  <div class="composer">
-    <input id="message" placeholder="Type your message...">
-    <button class="send" onclick="sendMessage()">➤</button>
+  <div class="welcome" id="welcome">
+    <h1>Hello! 👋</h1>
+    <h2 style="margin:0 0 8px">How can I help?</h2>
+    <p>Tell us your idea, BD AI will help you.</p>
   </div>
-  <p id="chatStatus"></p>
-  <p style="margin-top:90px;font-size:13px">BD AI · Your Creative Assistant</p>
+  <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+  <div class="composer">
+    <input id="message" placeholder="Message BD AI..." autocomplete="off">
+    <button class="send" onclick="sendMessage()" aria-label="Send">➤</button>
+  </div>
 </section>
-
 <!-- PROFILE -->
 <section id="profile" class="page">
   <div class="top-actions">
