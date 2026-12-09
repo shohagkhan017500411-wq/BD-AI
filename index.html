@@ -208,14 +208,13 @@ document.getElementById("newName").addEventListener("input",function(){
 
 function loginWithGoogle(){
   const provider = new firebase.auth.GoogleAuthProvider();
-  auth.signInWithRedirect(provider).catch(error=>{
-    document.getElementById("loginError").textContent=error.message;
+  provider.setCustomParameters({prompt:"select_account"});
+  document.getElementById("loginError").textContent="";
+  auth.signInWithPopup(provider).catch(error=>{
+    document.getElementById("loginError").textContent=
+      error.code ? error.code+" — "+error.message : error.message;
   });
 }
-
-auth.getRedirectResult().catch(error=>{
-  document.getElementById("loginError").textContent=error.message;
-});
 
 // Select and compress profile photo
 document.getElementById("photoInput").addEventListener("change",function(){
