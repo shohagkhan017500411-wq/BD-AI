@@ -435,7 +435,74 @@ function addChatMessage(role,text){
   list.appendChild(row);
   list.scrollTop=list.scrollHeight;
 }
+function addGeneratedImage(src){
+  const list=document.getElementById("chatMessages");
+  const row=document.createElement("div");
+  row.className="message-row ai";
 
+  const avatar=document.createElement("div");
+  avatar.className="message-avatar";
+  avatar.textContent="AI";
+  row.appendChild(avatar);
+
+  const bubble=document.createElement("div");
+  bubble.className="message-bubble";
+  bubble.textContent="তোমার তৈরি ছবি:";
+
+  const img=document.createElement("img");
+  img.className="generated-image";
+  img.alt="BD AI generated image";
+  img.src=src;
+
+  bubble.appendChild(img);
+  row.appendChild(bubble);
+  list.appendChild(row);
+  list.scrollTop=list.scrollHeight;
+}
+
+async function generateImage(prompt){
+  const list=document.getElementById("chatMessages");
+  document.getElementById("welcome").style.display="none";
+  addChatMessage("user",prompt);
+
+  const typing=document.createElement("div");
+  typing.className="typing";
+  typing.textContent="BD AI ছবি তৈরি করছে...";
+  list.appendChild(typing);
+  list.scrollTop=list.scrollHeight;
+
+  try{
+    const user=auth.currentUser;
+    if(!user)throw new Error("ছবি তৈরি করতে Login করুন।");
+
+    const token=await user.getIdToken();
+    const response=await fetch(
+      "https://bd-ai-chat.shohagkhan017500411.workers.dev/image",
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "Authorization":"Bearer "+token
+        },
+        body:JSON.stringify({
+          prompt:prompt,
+          apiKey:firebaseConfig.apiKey
+        })
+      }
+    );
+
+    const data=await response.json();
+    if(!response.ok||!data.image){
+      throw new Error(data.error||"ছবি তৈরি করা যায়নি।");
+    }
+
+    typing.remove();
+    addGeneratedImage(data.image);
+  }catch(error){
+    typing.remove();
+    addChatMessage("model","ছবি তৈরি করতে সমস্যা: "+error.message);
+  }
+  }
 async function sendMessage(){
   const input=document.getElementById("message");
   const message=input.value.trim();
