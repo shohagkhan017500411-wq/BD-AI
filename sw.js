@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "bd-ai-v6";
+const CACHE_NAME = "bd-ai-v7";
 const FILES = [
   "./",
   "./index.html",
