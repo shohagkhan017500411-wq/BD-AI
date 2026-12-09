@@ -453,13 +453,25 @@ function addGeneratedImage(src){
   img.className="generated-image";
   img.alt="BD AI generated image";
   img.src=src;
-
   bubble.appendChild(img);
+
+  const btn=document.createElement("button");
+  btn.textContent="⬇ ছবি ডাউনলোড";
+  btn.style.cssText="display:block;background:#2563eb;color:white;margin-top:12px;padding:11px 16px;border-radius:10px";
+  btn.onclick=function(){
+    const a=document.createElement("a");
+    a.href=src;
+    a.download="bd-ai-generated-image.png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+  bubble.appendChild(btn);
+
   row.appendChild(bubble);
   list.appendChild(row);
   list.scrollTop=list.scrollHeight;
-}
-
+  }
 async function generateImage(prompt){
   const list=document.getElementById("chatMessages");
   document.getElementById("welcome").style.display="none";
