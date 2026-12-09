@@ -59,7 +59,39 @@ padding:7px 12px;border-radius:20px;font-size:13px}
 </style>
 </head>
 <body>
+<section id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <h1>BD AI ✦</h1>
+    <h2>Welcome Back!</h2>
+    <p>Google দিয়ে Login করুন</p>
+    <button onclick="loginWithGoogle()">
+      🌐 Continue with Google
+    </button>
+    <p id="loginError"></p>
+  </div>
+</section>
 
+<section id="profileSetup" class="login-screen" style="display:none">
+  <div class="login-card">
+    <h2>Create Your Profile</h2>
+
+    <img id="photoPreview"
+      style="width:90px;height:90px;border-radius:50%;object-fit:cover"
+      src="">
+
+    <p>আপনার ছবি দিন</p>
+    <input type="file" id="photoInput" accept="image/*">
+
+    <p>আপনার নাম লিখুন</p>
+    <input id="newName" maxlength="12"
+      placeholder="১ থেকে ১২ অক্ষরের নাম">
+
+    <button onclick="saveProfile()">Save Profile</button>
+    <p id="profileError"></p>
+  </div>
+</section>
+
+<div id="appShell" style="display:none">
 <header>
   <div class="logo">BD AI ✦</div>
   <button class="profile-btn" onclick="showPage('profile')">👤 Profile</button>
