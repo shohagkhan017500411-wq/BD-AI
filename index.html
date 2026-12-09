@@ -517,6 +517,135 @@ async function generateImage(prompt){
     addChatMessage("model","ছবি তৈরি করতে সমস্যা: "+error.message);
   }
   }
+  async function sendVideoMessage(){
+  const input=document.getElementById("message");
+  const promptText=input.value.trim();
+  if(!promptText){
+    alert("আগে ভিডিওর বর্ণনা লিখুন।");
+    return;
+  }
+
+  input.value="";
+  const imageUrl=window.prompt(
+    "Image-to-Video করতে Public HTTPS Image URL দিন। Text-to-Video করতে খালি রেখে OK চাপুন।",
+    ""
+  )||"";
+
+  await generateVideo(promptText,imageUrl.trim());
+}
+
+async function generateVideo(promptText,imageUrl){
+  const list=document.getElementById("chatMessages");
+  document.getElementById("welcome").style.display="none";
+  addChatMessage("user","🎬 ভিডিও: "+promptText);
+
+  const typing=document.createElement("div");
+  typing.className="typing";
+  typing.textContent="BD AI ভিডিও তৈরি করছে...";
+  list.appendChild(typing);
+  list.scrollTop=list.scrollHeight;
+
+  try{
+    const user=auth.currentUser;
+    if(!user)throw new Error("ভিডিও তৈরি করতে Login করুন।");
+
+    const token=await user.getIdToken();
+    const base="https://bd-ai-chat.shohagkhan017500411.workers.dev";
+    const headers={
+      "Content-Type":"application/json",
+      "Authorization":"Bearer "+token
+    };
+
+    const created=await fetch(base+"/video/create",{
+      method:"POST",
+      headers,
+      body:JSON.stringify({
+        prompt:promptText,
+        imageUrl:imageUrl||undefined,
+        seconds:"5",
+        aspect_ratio:"16:9",
+        apiKey:firebaseConfig.apiKey
+      })
+    });
+
+    const task=await created.json();
+    if(!created.ok||!task.video_id){
+      throw new Error(task.error||"ভিডিও কাজ শুরু হয়নি।");
+    }
+
+    let result=null;
+
+    for(let i=0;i<120;i++){
+      await new Promise(resolve=>setTimeout(resolve,3000));
+
+      const check=await fetch(base+"/video/status",{
+        method:"POST",
+        headers,
+        body:JSON.stringify({
+          video_id:task.video_id,
+          apiKey:firebaseConfig.apiKey
+        })
+      });
+
+      const state=await check.json();
+      if(!check.ok){
+        throw new Error(state.error||"ভিডিওর অবস্থা পাওয়া যায়নি।");
+      }
+
+      typing.textContent="ভিডিও তৈরি হচ্ছে... "+(state.progress||0)+"%";
+
+      if(state.status==="completed"&&state.url){
+        result=state.url;
+        break;
+      }
+
+      if(state.status==="failed"){
+        throw new Error(state.error||"ভিডিও তৈরি ব্যর্থ হয়েছে।");
+      }
+    }
+
+    if(!result){
+      throw new Error("ভিডিও তৈরিতে বেশি সময় লাগছে। পরে আবার চেষ্টা করুন।");
+    }
+
+    typing.remove();
+
+    const row=document.createElement("div");
+    row.className="message-row ai";
+
+    const avatar=document.createElement("div");
+    avatar.className="message-avatar";
+    avatar.textContent="AI";
+    row.appendChild(avatar);
+
+    const bubble=document.createElement("div");
+    bubble.className="message-bubble";
+    bubble.textContent="তোমার তৈরি ভিডিও:";
+
+    const video=document.createElement("video");
+    video.controls=true;
+    video.playsInline=true;
+    video.src=result;
+    video.style.cssText="display:block;width:100%;max-width:520px;border-radius:14px;margin-top:10px";
+    bubble.appendChild(video);
+
+    const link=document.createElement("a");
+    link.href=result;
+    link.target="_blank";
+    link.rel="noopener";
+    link.textContent="⬇ ভিডিও ডাউনলোড";
+    link.style.cssText="display:block;margin-top:12px;color:#2563eb;font-weight:bold";
+    bubble.appendChild(link);
+
+    row.appendChild(bubble);
+    list.appendChild(row);
+    list.scrollTop=list.scrollHeight;
+
+  }catch(error){
+    typing.remove();
+    addChatMessage("model","ভিডিও তৈরি করতে সমস্যা: "+error.message);
+  }
+  }
 async function sendMessage(){
   const input=document.getElementById("message");
   const message=input.value.trim();
