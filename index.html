@@ -507,7 +507,10 @@ async function sendMessage(){
   const input=document.getElementById("message");
   const message=input.value.trim();
   if(!message)return;
-
+if(/(ছবি|ফটো|ফটোগ্রাফ|পিকচার|image|photo|picture).*(বানাও|তৈরি|generate|create|draw)|(বানাও|তৈরি|generate|create|draw).*(ছবি|ফটো|পিকচার|image|photo|picture)/i.test(message)){
+  await generateImage(message);
+  return;
+  }
   input.value="";
   document.getElementById("welcome").style.display="none";
   chatHistory.push({role:"user",text:message});
