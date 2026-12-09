@@ -507,10 +507,17 @@ async function sendMessage(){
   const input=document.getElementById("message");
   const message=input.value.trim();
   if(!message)return;
-if(/(ছবি|ফটো|ফটোগ্রাফ|পিকচার|image|photo|picture).*(বানাও|বানিয়ে|তৈরি|generate|create|draw|make)|(বানাও|বানিয়ে|তৈরি|generate|create|draw|make).*(ছবি|ফটো|পিকচার|image|photo|picture)/i.test(message)){
-  await generateImage(message);
-  return;
-}
+
+  input.value="";
+  document.getElementById("welcome").style.display="none";
+
+  if(/(ছবি|ফটো|ফটোগ্রাফ|পিকচার|image|photo|picture).*(বানাও|বানিয়ে|তৈরি|generate|create|draw|make)|(বানাও|বানিয়ে|তৈরি|generate|create|draw|make).*(ছবি|ফটো|পিকচার|image|photo|picture)/i.test(message)){
+    await generateImage(message);
+    return;
+  }
+
+  chatHistory.push({role:"user",text:message});
+  addChatMessage("user",message);
 
   const typing=document.createElement("div");
   typing.className="typing";
@@ -536,6 +543,8 @@ if(/(ছবি|ফটো|ফটোগ্রাফ|পিকচার|image|photo
   }catch(error){
     typing.remove();
     addChatMessage("model","সমস্যা: "+error.message);
+  }
+  }
   }
 }
 
