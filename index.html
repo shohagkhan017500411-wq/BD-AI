@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,87 +8,92 @@
 <script src="https://meet.jit.si/external_api.js"></script>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#0b1220;color:white;
- font-family:Arial,sans-serif;
-}
-header{
- padding:17px;text-align:center;
- font-size:23px;font-weight:bold;
- background:#111c30;
-}
-.container{padding:14px;max-width:850px;margin:auto}
-input,button{
- border:0;border-radius:9px;padding:13px;
- font-size:15px;
-}
-input{
- background:#1e293b;color:white;width:100%;
- outline:none;
-}
-button{
- background:#2563eb;color:white;
- font-weight:bold;cursor:pointer;
-}
-#joinBox{display:flex;gap:8px;margin-bottom:15px}
-#joinBox button{white-space:nowrap}
-#meeting{
- width:100%;height:280px;
- background:#17243a;border-radius:12px;
- overflow:hidden;
-}
+body{margin:0;background:#0b1220;color:white;font-family:Arial,sans-serif}
+header{background:#111c30;padding:18px;text-align:center;font-size:24px;font-weight:bold}
+.container{max-width:850px;margin:auto;padding:15px}
 h3{margin:22px 0 12px}
-#members{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:10px;max-height:230px;overflow-y:auto;
-}
-.member{
- background:#1e293b;padding:13px 5px;
- border-radius:10px;text-align:center;
- font-size:13px;overflow-wrap:anywhere;
-}
-.avatar{
- width:43px;height:43px;border-radius:50%;
- background:#334155;margin:0 auto 7px;
- display:flex;align-items:center;
- justify-content:center;font-size:20px;
-}
-#chat{
- background:#111c30;border-radius:12px;
- padding:12px;
-}
-#messages{
- height:200px;overflow-y:auto;
- display:flex;flex-direction:column;gap:9px;
- margin-bottom:12px;
-}
-.message{
- background:#26364f;padding:10px;
- border-radius:9px;overflow-wrap:anywhere;
- font-size:14px;
-}
+.card{background:#1e293b;padding:15px;border-radius:12px;margin-bottom:15px}
+input{width:100%;padding:13px;margin:6px 0;background:#334155;color:white;border:1px solid #475569;border-radius:9px;font-size:15px}
+button{padding:13px 17px;border:0;border-radius:9px;background:#2563eb;color:white;font-weight:bold;font-size:15px;cursor:pointer}
+button:disabled{background:#475569;color:#cbd5e1;cursor:not-allowed}
+.full{width:100%;margin-top:10px}
+.small{font-size:13px;color:#aab8cc}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1;min-width:0}
+#meetingPage{display:none}
+#meeting{height:280px;background:#17243a;border-radius:12px;overflow:hidden}
+#members{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:240px;overflow-y:auto}
+.member{background:#1e293b;padding:13px 5px;border-radius:10px;text-align:center;font-size:13px;overflow-wrap:anywhere}
+.avatar{width:44px;height:44px;border-radius:50%;background:#334155;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:21px}
+#chat{background:#111c30;padding:12px;border-radius:12px}
+#messages{height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.message{background:#26364f;padding:10px;border-radius:9px;font-size:14px;overflow-wrap:anywhere}
 #chatForm{display:flex;gap:8px}
 #chatForm input{flex:1;min-width:0}
-#status{
- color:#94a3b8;text-align:center;
- font-size:13px;margin:12px;
-}
+#chatForm button{flex:0 0 auto}
+.status{text-align:center;color:#93c5fd;padding:10px;font-size:14px}
+#codeResult{display:none;overflow-wrap:anywhere}
+#scheduleInfo{line-height:2}
+@media(max-width:420px){#meeting{height:230px}#members{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 
 <header>BD MEETING</header>
 
-<div class="container">
+<!-- FIRST PAGE -->
+<div class="container" id="homePage">
 
- <div id="joinBox">
-  <input id="roomName" placeholder="Enter Meeting Room Name">
-  <button onclick="joinMeeting()">JOIN</button>
+ <div class="card">
+  <h3>Join a Meeting</h3>
+  <input id="meetingCode" placeholder="Enter Meeting Code">
+  <button class="full" onclick="checkMeeting()">CONTINUE</button>
+  <div class="small" style="margin-top:10px">
+   Enter the meeting code provided by the host.
+  </div>
  </div>
 
- <div id="meeting">
-  <div id="status">Enter a room name to start meeting</div>
+ <div class="card">
+  <h3>Create a Meeting</h3>
+  <label class="small">Meeting Date</label>
+  <input type="date" id="meetingDate">
+
+  <div class="row">
+   <div>
+    <label class="small">Start Time</label>
+    <input type="time" id="startTime">
+   </div>
+   <div>
+    <label class="small">End Time</label>
+    <input type="time" id="endTime">
+   </div>
+  </div>
+
+  <button class="full" onclick="createMeeting()">CREATE MEETING CODE</button>
+
+  <div id="codeResult" class="card" style="margin-top:15px">
+   <b>Your Meeting Code</b>
+   <p id="generatedCode"></p>
+   <button class="full" onclick="copyCode()">COPY MEETING CODE</button>
+   <p class="small">এই কোডটি অন্য সদস্যদের পাঠিয়ে দাও।</p>
+  </div>
  </div>
+
+ <div class="card" id="scheduleCard" style="display:none">
+  <h3>Meeting Schedule</h3>
+  <div id="scheduleInfo"></div>
+  <div class="status" id="meetingStatus"></div>
+  <button class="full" id="joinButton" disabled onclick="enterMeeting()">JOIN MEETING</button>
+ </div>
+
+</div>
+
+<!-- SECOND PAGE -->
+<div class="container" id="meetingPage">
+
+ <div class="status" id="liveStatus">LIVE MEETING</div>
+
+ <div id="meeting"></div>
 
  <h3>All Members</h3>
  <div id="members"></div>
@@ -102,35 +107,165 @@ h3{margin:22px 0 12px}
   </form>
  </div>
 
+ <button class="full" style="background:#dc2626" onclick="leaveMeeting()">LEAVE MEETING</button>
 </div>
 
 <script>
+let currentMeeting=null;
 let api=null;
+let timer=null;
 let myName="Guest";
-let participants={};
+let lastCode="";
 
-function joinMeeting(){
- const room=document.getElementById("roomName").value.trim();
+const $=id=>document.getElementById(id);
 
- if(!room){
-  alert("Enter a meeting room name");
+function bangladeshDateTime(date,time){
+ return new Date(date+"T"+time+":00+06:00").getTime();
+}
+
+function createMeeting(){
+ const date=$("meetingDate").value;
+ const start=$("startTime").value;
+ const end=$("endTime").value;
+
+ if(!date||!start||!end){
+  alert("Please select date and meeting times.");
   return;
  }
 
- if(api){
-  api.dispose();
-  api=null;
+ const startAt=bangladeshDateTime(date,start);
+ const endAt=bangladeshDateTime(date,end);
+
+ if(startAt<=Date.now()){
+  alert("Start time must be in the future.");
+  return;
  }
 
- myName=prompt("Enter your name") || "Guest";
- const safeRoom=room.replace(/[^a-zA-Z0-9-_]/g,"");
+ if(endAt<=startAt){
+  alert("End time must be after start time.");
+  return;
+ }
 
- document.getElementById("status").style.display="none";
- document.getElementById("joinBox").style.display="none";
+ const room="BD"+Math.random().toString(36).substring(2,10).toUpperCase();
+
+ const data={
+  room:room,
+  date:date,
+  start:startAt,
+  end:endAt
+ };
+
+ const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(data))))
+  .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+
+ lastCode=encoded;
+ $("generatedCode").textContent=encoded;
+ $("codeResult").style.display="block";
+ $("meetingCode").value=encoded;
+
+ loadSchedule(data);
+}
+
+function decodeCode(code){
+ try{
+  let value=code.trim().replace(/-/g,"+").replace(/_/g,"/");
+  while(value.length%4)value+="=";
+  return JSON.parse(decodeURIComponent(escape(atob(value))));
+ }catch(e){
+  return null;
+ }
+}
+
+function checkMeeting(){
+ const code=$("meetingCode").value.trim();
+ const data=decodeCode(code);
+
+ if(!data||!data.room||!data.start||!data.end||data.end<=data.start){
+  alert("Invalid Meeting Code.");
+  return;
+ }
+
+ lastCode=code;
+ loadSchedule(data);
+}
+
+function loadSchedule(data){
+ currentMeeting=data;
+ $("scheduleCard").style.display="block";
+
+ const dateText=data.date;
+ const startText=new Date(data.start).toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Dhaka"});
+ const endText=new Date(data.end).toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Dhaka"});
+
+ $("scheduleInfo").innerHTML=
+  "<b>Date:</b> "+dateText+
+  "<br><b>Start:</b> "+startText+
+  "<br><b>End:</b> "+endText+
+  "<br><b>Time Zone:</b> Bangladesh (UTC+6)";
+
+ updateSchedule();
+ if(timer)clearInterval(timer);
+ timer=setInterval(updateSchedule,1000);
+}
+
+function updateSchedule(){
+ if(!currentMeeting)return;
+
+ const now=Date.now();
+ const button=$("joinButton");
+ const status=$("meetingStatus");
+
+ if(now<currentMeeting.start){
+  button.disabled=true;
+  const seconds=Math.ceil((currentMeeting.start-now)/1000);
+  const hours=Math.floor(seconds/3600);
+  const minutes=Math.floor((seconds%3600)/60);
+  const secs=seconds%60;
+  status.textContent="Meeting starts in "+hours+"h "+minutes+"m "+secs+"s";
+  button.textContent="WAIT FOR START TIME";
+ }else if(now<currentMeeting.end){
+  button.disabled=false;
+  button.textContent="JOIN MEETING";
+  status.textContent="Meeting is now open. You can join!";
+ }else{
+  button.disabled=true;
+  button.textContent="MEETING ENDED";
+  status.textContent="This meeting has ended.";
+ }
+}
+
+function copyCode(){
+ if(!lastCode)return;
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(lastCode)
+   .then(()=>alert("Meeting code copied!"))
+   .catch(()=>prompt("Copy your meeting code:",lastCode));
+ }else{
+  prompt("Copy your meeting code:",lastCode);
+ }
+}
+
+function enterMeeting(){
+ if(!currentMeeting)return;
+
+ if(Date.now()<currentMeeting.start){
+  alert("Meeting has not started yet.");
+  return;
+ }
+
+ if(Date.now()>=currentMeeting.end){
+  alert("Meeting has ended.");
+  return;
+ }
+
+ myName=prompt("Enter your name")||"Guest";
+
+ $("homePage").style.display="none";
+ $("meetingPage").style.display="block";
 
  api=new JitsiMeetExternalAPI("meet.jit.si",{
-  roomName:"BDMEETING-"+safeRoom,
-  parentNode:document.getElementById("meeting"),
+  roomName:currentMeeting.room,
+  parentNode:$("meeting"),
   width:"100%",
   height:"100%",
   userInfo:{displayName:myName},
@@ -138,9 +273,7 @@ function joinMeeting(){
    prejoinPageEnabled:false,
    startWithAudioMuted:false,
    startWithVideoMuted:false,
-   disableDeepLinking:true,
-   filmstrip:{disabled:true},
-   toolbarButtons:[]
+   disableDeepLinking:true
   },
   interfaceConfigOverwrite:{
    TOOLBAR_BUTTONS:[],
@@ -150,37 +283,39 @@ function joinMeeting(){
   }
  });
 
- api.addEventListener("videoConferenceJoined",()=>{
-  refreshMembers();
- });
-
+ api.addEventListener("videoConferenceJoined",refreshMembers);
  api.addEventListener("participantJoined",refreshMembers);
  api.addEventListener("participantLeft",refreshMembers);
 
  api.addEventListener("incomingMessage",event=>{
   if(event.message){
-   addMessage(event.nick || "Member",event.message);
+   addMessage(event.nick||"Member",event.message);
   }
  });
 
  api.addEventListener("readyToClose",()=>{
-  document.getElementById("joinBox").style.display="flex";
-  document.getElementById("status").style.display="block";
-  document.getElementById("status").innerText="Meeting ended";
-  document.getElementById("members").innerHTML="";
-  api=null;
+  finishMeeting("You left the meeting.");
  });
+
+ if(timer)clearInterval(timer);
+ timer=setInterval(()=>{
+  if(Date.now()>=currentMeeting.end){
+   finishMeeting("Meeting time is over.");
+  }
+ },1000);
 }
 
 function refreshMembers(){
  if(!api)return;
 
  api.getParticipantsInfo().then(list=>{
-  const box=document.getElementById("members");
+  const box=$("members");
   box.innerHTML="";
 
-  list.forEach(person=>{
-   const name=person.displayName || "Member";
+  const all=[{displayName:myName},...list];
+
+  all.forEach(person=>{
+   const name=person.displayName||"Member";
    const item=document.createElement("div");
    item.className="member";
 
@@ -195,11 +330,11 @@ function refreshMembers(){
    item.appendChild(label);
    box.appendChild(item);
   });
- });
+ }).catch(()=>{});
 }
 
 function addMessage(name,message){
- const box=document.getElementById("messages");
+ const box=$("messages");
  const item=document.createElement("div");
  item.className="message";
 
@@ -215,22 +350,46 @@ function addMessage(name,message){
  box.scrollTop=box.scrollHeight;
 }
 
-document.getElementById("chatForm").addEventListener("submit",e=>{
- e.preventDefault();
-
- const input=document.getElementById("chatInput");
+$("chatForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const input=$("chatInput");
  const message=input.value.trim();
 
- if(!message)return;
-
- if(!api){
-  alert("Join a meeting first");
-  return;
- }
+ if(!message||!api)return;
 
  api.executeCommand("sendChatMessage",message);
  input.value="";
 });
+
+function leaveMeeting(){
+ finishMeeting("You left the meeting.");
+}
+
+function finishMeeting(message){
+ if(timer)clearInterval(timer);
+ timer=null;
+
+ if(api){
+  const oldApi=api;
+  api=null;
+  try{oldApi.dispose()}catch(e){}
+ }
+
+ $("meetingPage").style.display="none";
+ $("homePage").style.display="block";
+ $("members").innerHTML="";
+ $("messages").innerHTML="";
+ $("liveStatus").textContent=message;
+
+ if(currentMeeting)updateSchedule();
+}
+
+const today=new Date();
+const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000)
+ .toISOString().slice(0,10);
+$("meetingDate").value=localDate;
+$("meetingDate").min=localDate;
 </script>
+
 </body>
 </html>
