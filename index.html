@@ -297,8 +297,9 @@ async function verifyAndJoin(){
   myUID=uid;
   myName=result.member.name;
 
+  const meetingToJoin=selectedMeeting;
   closeUidBox();
-  startMeeting(selectedMeeting);
+  startMeeting(meetingToJoin);
 
  }catch(err){
   error.textContent=err.message||"UID verification failed.";
