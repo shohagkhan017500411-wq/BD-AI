@@ -406,16 +406,16 @@ function addMember(name,uid){
 function refreshMembers(){
  if(!api)return;
 
+ const box=$("members");
+ box.innerHTML="";
+
+ // Show verified BD EARN member immediately
+ addMember(myName,myUID);
+
+ // Load other meeting participants
  api.getParticipantsInfo().then(list=>{
   if(!api)return;
 
-  const box=$("members");
-  box.innerHTML="";
-
-  // Verified BD EARN member
-  addMember(myName,myUID);
-
-  // Other meeting participants
   (list||[]).forEach(person=>{
    const name=person.displayName||"Member";
 
@@ -423,8 +423,9 @@ function refreshMembers(){
     addMember(name,"");
    }
   });
-
- }).catch(()=>{});
+ }).catch(()=>{
+  // Keep verified member visible even if participant loading fails
+ });
 }
 
 function addMessage(name,message){
