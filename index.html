@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BD MEETING</title>
 <script src="https://meet.jit.si/external_api.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1220;color:white;font-family:Arial,sans-serif}
@@ -20,7 +22,7 @@ button:disabled{background:#475569;color:#cbd5e1;cursor:not-allowed}
 #meeting{height:280px;background:#17243a;border-radius:12px;overflow:hidden}
 #members{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:240px;overflow-y:auto}
 .member{background:#1e293b;padding:13px 5px;border-radius:10px;text-align:center;font-size:13px;overflow-wrap:anywhere}
-.avatar{width:44px;height:44px;border-radius:50%;background:#334155;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:21px}
+.avatar{width:44px;height:44px;border-radius:50%;background:#2563eb;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold}
 #chat{background:#111c30;padding:12px;border-radius:12px}
 #messages{height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .message{background:#26364f;padding:10px;border-radius:9px;font-size:14px;overflow-wrap:anywhere}
@@ -31,14 +33,18 @@ input{width:100%;padding:13px;margin:6px 0;background:#334155;color:white;border
 .status{text-align:center;color:#93c5fd;padding:10px;font-size:14px}
 .meeting-card{background:#26364d;padding:14px;border-radius:11px;margin:12px 0}
 .meeting-card h3{margin:5px 0 10px}
+#uidBox{display:none;position:fixed;inset:0;background:#000b;z-index:99;align-items:center;justify-content:center;padding:20px}
+.uid-panel{width:100%;max-width:380px;background:#1e293b;padding:22px;border-radius:15px}
+.uid-panel h2{margin-top:0}
+#uidError{color:#fca5a5;font-size:13px}
 @media(max-width:420px){
 #meeting{height:230px}
 #members{grid-template-columns:repeat(3,1fr)}
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>BD MEETING</header>
 
 <div class="container" id="homePage">
@@ -51,6 +57,17 @@ input{width:100%;padding:13px;margin:6px 0;background:#334155;color:white;border
   <div id="meetingList">
    <div class="status">Loading meetings...</div>
   </div>
+ </div>
+</div>
+
+<div id="uidBox">
+ <div class="uid-panel">
+  <h2>Member Verification</h2>
+  <p class="small">Enter your 7-digit BD EARN UID to join this meeting.</p>
+  <input id="uidInput" type="text" inputmode="numeric" maxlength="7" placeholder="Enter 7-digit UID">
+  <div id="uidError"></div>
+  <button class="full" id="verifyBtn" onclick="verifyAndJoin()">VERIFY & JOIN</button>
+  <button class="full" style="background:#475569" onclick="closeUidBox()">CANCEL</button>
  </div>
 </div>
 
@@ -77,28 +94,29 @@ input{width:100%;padding:13px;margin:6px 0;background:#334155;color:white;border
 const SUPABASE_URL="https://pwmyasuhzqqggafddnwu.supabase.co";
 const SUPABASE_KEY="sb_publishable_ISi7FR-90M69mCiWfAy89Q_HOcxxeyA";
 
+// BD EARN UID verification API
+const UID_API="https://bd-earn-api.shohagkhan017500411.workers.dev/api/meeting/verify-uid";
+
 let currentMeeting=null;
+let selectedMeeting=null;
 let api=null;
 let refreshTimer=null;
 let statusTimer=null;
 let myName="Guest";
+let myUID="";
+let membersRefreshTimer=null;
 
 const $=id=>document.getElementById(id);
 
 function formatDate(value){
  return new Date(value).toLocaleDateString("en-GB",{
-  day:"2-digit",
-  month:"long",
-  year:"numeric",
-  timeZone:"Asia/Dhaka"
+  day:"2-digit",month:"long",year:"numeric",timeZone:"Asia/Dhaka"
  });
 }
 
 function formatTime(value){
  return new Date(value).toLocaleTimeString("en-US",{
-  hour:"2-digit",
-  minute:"2-digit",
-  timeZone:"Asia/Dhaka"
+  hour:"2-digit",minute:"2-digit",timeZone:"Asia/Dhaka"
  });
 }
 
@@ -167,7 +185,7 @@ function renderMeetings(meetings){
 
   button.type="button";
   button.disabled=true;
-  button.addEventListener("click",()=>enterMeeting(meeting));
+  button.addEventListener("click",()=>openUidBox(meeting));
 
   card.appendChild(status);
   card.appendChild(button);
@@ -217,7 +235,7 @@ function updateJoinButtons(){
  });
 }
 
-function enterMeeting(meeting){
+function openUidBox(meeting){
  if(!meeting)return;
 
  const start=new Date(meeting.starts_at).getTime();
@@ -233,8 +251,71 @@ function enterMeeting(meeting){
   return;
  }
 
- if(!meeting.is_active){
-  alert("This meeting has been cancelled.");
+ selectedMeeting=meeting;
+ $("uidInput").value="";
+ $("uidError").textContent="";
+ $("uidBox").style.display="flex";
+}
+
+function closeUidBox(){
+ $("uidBox").style.display="none";
+ selectedMeeting=null;
+}
+
+async function verifyAndJoin(){
+ const uid=$("uidInput").value.trim();
+ const error=$("uidError");
+ const button=$("verifyBtn");
+
+ if(!/^[0-9]{7}$/.test(uid)){
+  error.textContent="Please enter a valid 7-digit UID.";
+  return;
+ }
+
+ if(!selectedMeeting)return;
+
+ button.disabled=true;
+ button.textContent="VERIFYING...";
+ error.textContent="";
+
+ try{
+  const response=await fetch(
+   UID_API+"?uid="+encodeURIComponent(uid),
+   {method:"GET"}
+  );
+
+  const result=await response.json();
+
+  if(!response.ok||result.valid!==true||!result.member){
+   throw new Error(result.message||"Invalid UID. Please check your BD EARN UID.");
+  }
+
+  if(!result.member.name){
+   throw new Error("Member name was not returned. Please contact admin.");
+  }
+
+  myUID=uid;
+  myName=result.member.name;
+
+  closeUidBox();
+  startMeeting(selectedMeeting);
+
+ }catch(err){
+  error.textContent=err.message||"UID verification failed.";
+ }finally{
+  button.disabled=false;
+  button.textContent="VERIFY & JOIN";
+ }
+}
+
+function startMeeting(meeting){
+ if(!meeting)return;
+
+ const start=new Date(meeting.starts_at).getTime();
+ const end=new Date(meeting.ends_at).getTime();
+
+ if(Date.now()<start||Date.now()>=end){
+  alert("Meeting is not available now.");
   return;
  }
 
@@ -250,11 +331,13 @@ function enterMeeting(meeting){
   name:meeting.meeting_name
  };
 
- myName=prompt("Enter your name")||"Guest";
-
  $("homePage").style.display="none";
  $("meetingPage").style.display="block";
  $("liveStatus").textContent=meeting.meeting_name||"LIVE MEETING";
+
+ $("meeting").innerHTML="";
+ $("members").innerHTML="";
+ $("messages").innerHTML="";
 
  api=new JitsiMeetExternalAPI("meet.jit.si",{
   roomName:currentMeeting.room,
@@ -290,8 +373,12 @@ function enterMeeting(meeting){
   finishMeeting("You left the meeting.");
  });
 
- if(statusTimer)clearInterval(statusTimer);
+ refreshMembers();
 
+ if(membersRefreshTimer)clearInterval(membersRefreshTimer);
+ membersRefreshTimer=setInterval(refreshMembers,5000);
+
+ if(statusTimer)clearInterval(statusTimer);
  statusTimer=setInterval(()=>{
   if(currentMeeting&&Date.now()>=currentMeeting.end){
    finishMeeting("Meeting time is over.");
@@ -299,23 +386,41 @@ function enterMeeting(meeting){
  },1000);
 }
 
+function addMember(name,uid){
+ const item=makeElement("div","member");
+ const firstLetter=(name||"M").trim().charAt(0).toUpperCase()||"M";
+ const avatar=makeElement("div","avatar",firstLetter);
+ const label=makeElement("div","",name||"Member");
+
+ item.appendChild(avatar);
+ item.appendChild(label);
+
+ if(uid){
+  item.appendChild(makeElement("div","small","UID: "+uid));
+ }
+
+ $("members").appendChild(item);
+}
+
 function refreshMembers(){
  if(!api)return;
 
  api.getParticipantsInfo().then(list=>{
+  if(!api)return;
+
   const box=$("members");
   box.innerHTML="";
 
-  const all=[{displayName:myName},...list];
+  // Verified BD EARN member
+  addMember(myName,myUID);
 
-  all.forEach(person=>{
-   const item=makeElement("div","member");
-   const avatar=makeElement("div","avatar","👤");
-   const label=makeElement("div","",person.displayName||"Member");
+  // Other meeting participants
+  (list||[]).forEach(person=>{
+   const name=person.displayName||"Member";
 
-   item.appendChild(avatar);
-   item.appendChild(label);
-   box.appendChild(item);
+   if(name!==myName){
+    addMember(name,"");
+   }
   });
 
  }).catch(()=>{});
@@ -330,7 +435,6 @@ function addMessage(name,message){
  item.appendChild(sender);
  item.appendChild(content);
  box.appendChild(item);
-
  box.scrollTop=box.scrollHeight;
 }
 
@@ -352,7 +456,10 @@ function leaveMeeting(){
 
 function finishMeeting(message){
  if(statusTimer)clearInterval(statusTimer);
+ if(membersRefreshTimer)clearInterval(membersRefreshTimer);
+
  statusTimer=null;
+ membersRefreshTimer=null;
 
  if(api){
   const oldApi=api;
@@ -367,17 +474,15 @@ function finishMeeting(message){
  $("liveStatus").textContent=message;
 
  currentMeeting=null;
+ myUID="";
+ myName="Guest";
+
  loadMeetings();
 }
 
 loadMeetings();
-
-if(refreshTimer)clearInterval(refreshTimer);
 refreshTimer=setInterval(loadMeetings,30000);
-
-if(statusTimer)clearInterval(statusTimer);
 statusTimer=setInterval(updateJoinButtons,1000);
 </script>
-
 </body>
 </html>
