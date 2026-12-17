@@ -297,10 +297,30 @@ async function verifyAndJoin(){
   myUID=uid;
   myName=result.member.name;
 
+  const joinResponse=await fetch(
+   SUPABASE_URL+"/functions/v1/meeting-admin",
+   {
+    method:"POST",
+    headers:{
+     "Content-Type":"application/json",
+     "apikey":SUPABASE_KEY
+    },
+    body:JSON.stringify({
+     action:"join_member",
+     meeting_code:selectedMeeting.meeting_code,
+     uid:uid
+    })
+   }
+  );
+
+  const joinResult=await joinResponse.json();
+  if(!joinResponse.ok||joinResult.joined!==true){
+   throw new Error(joinResult.error||"Could not join meeting");
+  }
+
   const meetingToJoin=selectedMeeting;
   closeUidBox();
   startMeeting(meetingToJoin);
-
  }catch(err){
   error.textContent=err.message||"UID verification failed.";
  }finally{
