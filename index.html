@@ -37,6 +37,7 @@ input{width:100%;padding:13px;margin:6px 0;background:#334155;color:white;border
 .uid-panel{width:100%;max-width:380px;background:#1e293b;padding:22px;border-radius:15px}
 .uid-panel h2{margin-top:0}
 #uidError{color:#fca5a5;font-size:13px}
+#sharedMeetingVideo{width:100%;max-height:300px;background:#000;border-radius:10px}
 @media(max-width:420px){
 #meeting{height:230px}
 #members{grid-template-columns:repeat(3,1fr)}
@@ -73,7 +74,14 @@ input{width:100%;padding:13px;margin:6px 0;background:#334155;color:white;border
 
 <div class="container" id="meetingPage">
  <div class="status" id="liveStatus">LIVE MEETING</div>
+
  <div id="meeting"></div>
+
+ <div class="card" id="sharedVideoCard">
+  <h3>Admin Uploaded Video</h3>
+  <video id="sharedMeetingVideo" controls playsinline></video>
+  <p id="sharedVideoStatus" class="small">Waiting for admin video...</p>
+ </div>
 
  <h3>All Members</h3>
  <div id="members"></div>
@@ -105,18 +113,24 @@ let statusTimer=null;
 let myName="Guest";
 let myUID="";
 let membersRefreshTimer=null;
+let sharedVideoTimer=null;
 
 const $=id=>document.getElementById(id);
 
 function formatDate(value){
  return new Date(value).toLocaleDateString("en-GB",{
-  day:"2-digit",month:"long",year:"numeric",timeZone:"Asia/Dhaka"
+  day:"2-digit",
+  month:"long",
+  year:"numeric",
+  timeZone:"Asia/Dhaka"
  });
 }
 
 function formatTime(value){
  return new Date(value).toLocaleTimeString("en-US",{
-  hour:"2-digit",minute:"2-digit",timeZone:"Asia/Dhaka"
+  hour:"2-digit",
+  minute:"2-digit",
+  timeZone:"Asia/Dhaka"
  });
 }
 
@@ -125,6 +139,72 @@ function makeElement(tag,className,text){
  if(className)el.className=className;
  if(text!==undefined)el.textContent=text;
  return el;
+}
+
+/* ADMIN UPLOADED VIDEO */
+
+async function loadSharedMeetingVideo(){
+ if(!currentMeeting||!currentMeeting.meeting_code)return;
+
+ try{
+  const response=await fetch(
+   SUPABASE_URL+"/functions/v1/meeting-admin",
+   {
+    method:"POST",
+    headers:{
+     "Content-Type":"application/json",
+     "apikey":SUPABASE_KEY
+    },
+    body:JSON.stringify({
+     action:"get_video",
+     meeting_code:currentMeeting.meeting_code
+    })
+   }
+  );
+
+  const result=await response.json();
+
+  if(!response.ok){
+   throw new Error(result.error||"Video loading failed");
+  }
+
+  const video=$("sharedMeetingVideo");
+  const status=$("sharedVideoStatus");
+
+  if(!result.video_path){
+   if(video.dataset.path){
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    video.dataset.path="";
+   }
+
+   status.textContent="Admin has not uploaded a video yet.";
+   return;
+  }
+
+  if(video.dataset.path!==result.video_path){
+   video.pause();
+
+   video.src=
+    SUPABASE_URL+
+    "/storage/v1/object/public/meeting-videos/"+
+    result.video_path
+     .split("/")
+     .map(encodeURIComponent)
+     .join("/");
+
+   video.dataset.path=result.video_path;
+   video.load();
+
+   status.textContent=
+    "New video uploaded by Admin. Press Play to watch.";
+  }
+
+ }catch(error){
+  $("sharedVideoStatus").textContent=
+   "Video error: "+error.message;
+ }
 }
 
 async function loadMeetings(){
@@ -175,6 +255,7 @@ function renderMeetings(meetings){
   card.appendChild(makeElement("h3","",meeting.meeting_name||"Meeting"));
   card.appendChild(makeElement("div","small","Meeting Code: "+(meeting.meeting_code||"")));
   card.appendChild(makeElement("div","small","Date: "+formatDate(meeting.starts_at)));
+
   card.appendChild(makeElement("div","small",
    "Start: "+formatTime(meeting.starts_at)+
    " | End: "+formatTime(meeting.ends_at)
@@ -314,6 +395,7 @@ async function verifyAndJoin(){
   );
 
   const joinResult=await joinResponse.json();
+
   if(!joinResponse.ok||joinResult.joined!==true){
    throw new Error(joinResult.error||"Could not join meeting");
   }
@@ -321,6 +403,7 @@ async function verifyAndJoin(){
   const meetingToJoin=selectedMeeting;
   closeUidBox();
   startMeeting(meetingToJoin);
+
  }catch(err){
   error.textContent=err.message||"UID verification failed.";
  }finally{
@@ -349,7 +432,8 @@ function startMeeting(meeting){
   room:meeting.room_name,
   start:start,
   end:end,
-  name:meeting.meeting_name
+  name:meeting.meeting_name,
+  meeting_code:meeting.meeting_code
  };
 
  $("homePage").style.display="none";
@@ -359,6 +443,16 @@ function startMeeting(meeting){
  $("meeting").innerHTML="";
  $("members").innerHTML="";
  $("messages").innerHTML="";
+
+ // Load Admin video and check for updates every 5 seconds
+ loadSharedMeetingVideo();
+
+ if(sharedVideoTimer)clearInterval(sharedVideoTimer);
+
+ sharedVideoTimer=setInterval(
+  loadSharedMeetingVideo,
+  5000
+ );
 
  api=new JitsiMeetExternalAPI("meet.jit.si",{
   roomName:currentMeeting.room,
@@ -407,6 +501,7 @@ function startMeeting(meeting){
  membersRefreshTimer=setInterval(refreshMembers,5000);
 
  if(statusTimer)clearInterval(statusTimer);
+
  statusTimer=setInterval(()=>{
   if(currentMeeting&&Date.now()>=currentMeeting.end){
    finishMeeting("Meeting time is over.");
@@ -451,7 +546,7 @@ function refreshMembers(){
    }
   });
  }).catch(()=>{
-  // Keep verified member visible even if participant loading fails
+  // Keep verified member visible if loading fails
  });
 }
 
@@ -484,11 +579,24 @@ function leaveMeeting(){
 }
 
 function finishMeeting(message){
+ if(sharedVideoTimer){
+  clearInterval(sharedVideoTimer);
+  sharedVideoTimer=null;
+ }
+
  if(statusTimer)clearInterval(statusTimer);
  if(membersRefreshTimer)clearInterval(membersRefreshTimer);
 
  statusTimer=null;
  membersRefreshTimer=null;
+
+ const sharedVideo=$("sharedMeetingVideo");
+ if(sharedVideo){
+  sharedVideo.pause();
+  sharedVideo.removeAttribute("src");
+  sharedVideo.dataset.path="";
+  sharedVideo.load();
+ }
 
  if(api){
   const oldApi=api;
