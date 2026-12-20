@@ -1,14 +1,15 @@
+
 {
-  "name": "BD AI",
-  "short_name": "BD AI",
+  "name": "BD CONNECT",
+  "short_name": "BD CONNECT",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f5f6fa",
-  "theme_color": "#2563eb",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
   "icons": [
     {
-      "src": "file_00000000612c82118baf2459cc7c0c9f.png",
-      "sizes": "512x512",
+      "src": "bd-connect-logo.png",
+      "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any"
     }
