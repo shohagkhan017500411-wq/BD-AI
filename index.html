@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,28 +9,81 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:white;font-family:Arial,sans-serif}
-header{background:#111c30;padding:18px;text-align:center;font-size:24px;font-weight:bold}
-.container{max-width:850px;margin:auto;padding:15px}
-h3{margin:15px 0}
-.card{background:#1e293b;padding:15px;border-radius:12px;margin-bottom:15px}
-button{padding:13px 17px;border:0;border-radius:9px;background:#2563eb;color:white;font-weight:bold;font-size:15px;cursor:pointer}
-button:disabled{background:#475569;color:#cbd5e1;cursor:not-allowed}
-.full{width:100%;margin-top:10px}
-.small{font-size:13px;color:#aab8cc}
-#meetingPage{display:none}
-#meeting{
-height:280px;
-background:#17243a;
+
+body{
+margin:0;
+background:#0b1220;
+color:white;
+font-family:Arial,sans-serif;
+}
+
+header{
+background:#111c30;
+padding:22px;
+text-align:center;
+font-size:26px;
+font-weight:bold;
+}
+
+.container{
+max-width:850px;
+margin:auto;
+padding:15px;
+}
+
+h3{margin:18px 0}
+
+.card{
+background:#1e293b;
+padding:15px;
 border-radius:12px;
+margin-bottom:15px;
+}
+
+button{
+padding:13px 17px;
+border:0;
+border-radius:9px;
+background:#2563eb;
+color:white;
+font-weight:bold;
+font-size:15px;
+cursor:pointer;
+}
+
+button:disabled{
+background:#475569;
+color:#cbd5e1;
+}
+
+.full{
+width:100%;
+margin-top:10px;
+}
+
+.small{
+font-size:13px;
+color:#aab8cc;
+}
+
+#meetingPage{display:none}
+
+#meeting{
+height:360px;
+background:#17243a;
+border-radius:16px;
 overflow:hidden;
 position:relative;
+width:100%;
 }
+
 #meeting iframe{
 width:100%!important;
 height:100%!important;
 border:0!important;
 }
+
+/* Uploaded admin video in the same video box */
 #sharedMeetingVideo{
 display:none;
 position:absolute;
@@ -43,35 +95,136 @@ background:#000;
 z-index:20;
 pointer-events:none;
 }
-#members{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:240px;overflow-y:auto}
-.member{background:#1e293b;padding:13px 5px;border-radius:10px;text-align:center;font-size:13px;overflow-wrap:anywhere}
-.avatar{width:44px;height:44px;border-radius:50%;background:#2563eb;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold}
-#chat{background:#111c30;padding:12px;border-radius:12px}
-#messages{height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
-.message{background:#26364f;padding:10px;border-radius:9px;font-size:14px;overflow-wrap:anywhere}
-#chatForm{display:flex;gap:8px}
-#chatForm input{flex:1;min-width:0}
-#chatForm button{flex:0 0 auto}
-input{width:100%;padding:13px;margin:6px 0;background:#334155;color:white;border:1px solid #475569;border-radius:9px}
-.status{text-align:center;color:#93c5fd;padding:10px;font-size:14px}
-.meeting-card{background:#26364d;padding:14px;border-radius:11px;margin:12px 0}
-.meeting-card h3{margin:5px 0 10px}
-#uidBox{display:none;position:fixed;inset:0;background:#000b;z-index:99;align-items:center;justify-content:center;padding:20px}
-.uid-panel{width:100%;max-width:380px;background:#1e293b;padding:22px;border-radius:15px}
-.uid-panel h2{margin-top:0}
-#uidError{color:#fca5a5;font-size:13px}
 
-/* Member Jitsi controls hidden */
-#meeting .toolbox,
-#meeting .toolbox-content,
-#meeting .filmstrip,
-#meeting .subject{
-display:none!important;
+#members{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+max-height:260px;
+overflow-y:auto;
+}
+
+.member{
+background:#1e293b;
+padding:13px 5px;
+border-radius:10px;
+text-align:center;
+font-size:13px;
+overflow-wrap:anywhere;
+}
+
+.avatar{
+width:44px;
+height:44px;
+border-radius:50%;
+background:#2563eb;
+margin:0 auto 7px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:21px;
+font-weight:bold;
+}
+
+#chat{
+background:#111c30;
+padding:12px;
+border-radius:12px;
+}
+
+#messages{
+height:190px;
+overflow-y:auto;
+display:flex;
+flex-direction:column;
+gap:8px;
+margin-bottom:10px;
+}
+
+.message{
+background:#26364f;
+padding:10px;
+border-radius:9px;
+font-size:14px;
+overflow-wrap:anywhere;
+}
+
+#chatForm{
+display:flex;
+gap:8px;
+}
+
+#chatForm input{
+flex:1;
+min-width:0;
+}
+
+#chatForm button{
+flex:0 0 auto;
+}
+
+input{
+width:100%;
+padding:13px;
+margin:6px 0;
+background:#334155;
+color:white;
+border:1px solid #475569;
+border-radius:9px;
+}
+
+.status{
+text-align:center;
+color:#93c5fd;
+padding:10px;
+font-size:14px;
+}
+
+.meeting-card{
+background:#26364d;
+padding:14px;
+border-radius:11px;
+margin:12px 0;
+}
+
+.meeting-card h3{
+margin:5px 0 10px;
+}
+
+#uidBox{
+display:none;
+position:fixed;
+inset:0;
+background:#000b;
+z-index:99;
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+.uid-panel{
+width:100%;
+max-width:380px;
+background:#1e293b;
+padding:22px;
+border-radius:15px;
+}
+
+.uid-panel h2{margin-top:0}
+
+#uidError{
+color:#fca5a5;
+font-size:13px;
 }
 
 @media(max-width:420px){
-#meeting{height:230px}
-#members{grid-template-columns:repeat(3,1fr)}
+
+#meeting{height:280px}
+
+#members{
+grid-template-columns:repeat(2,1fr);
+}
+
 }
 </style>
 </head>
@@ -81,6 +234,7 @@ display:none!important;
 <header>BD MEETING</header>
 
 <div class="container" id="homePage">
+
 <div class="card">
 
 <div style="display:flex;justify-content:space-between;align-items:center">
@@ -98,6 +252,7 @@ display:none!important;
 </div>
 
 <div id="uidBox">
+
 <div class="uid-panel">
 
 <h2>Member Verification</h2>
@@ -114,7 +269,8 @@ placeholder="Enter 7-digit UID">
 
 <div id="uidError"></div>
 
-<button class="full" id="verifyBtn"
+<button class="full"
+id="verifyBtn"
 onclick="verifyAndJoin()">VERIFY & JOIN</button>
 
 <button class="full"
@@ -130,6 +286,7 @@ onclick="closeUidBox()">CANCEL</button>
 
 <!-- ONE VIDEO BOX ONLY -->
 <div id="meeting">
+
 <video id="sharedMeetingVideo"
 autoplay
 muted
@@ -138,22 +295,27 @@ loop
 disablepictureinpicture
 controlslist="nodownload noplaybackrate noremoteplayback">
 </video>
+
 </div>
 
 <h3>All Members</h3>
+
 <div id="members"></div>
 
 <h3>Live Chat</h3>
 
 <div id="chat">
+
 <div id="messages"></div>
 
 <form id="chatForm">
+
 <input id="chatInput"
 placeholder="Write a message..."
 autocomplete="off">
 
 <button type="submit">SEND</button>
+
 </form>
 </div>
 
@@ -174,12 +336,14 @@ const UID_API=
 let currentMeeting=null;
 let selectedMeeting=null;
 let api=null;
-let refreshTimer=null;
-let statusTimer=null;
+
 let myName="Guest";
 let myUID="";
+
 let membersRefreshTimer=null;
 let sharedVideoTimer=null;
+let statusTimer=null;
+let refreshTimer=null;
 
 const $=id=>document.getElementById(id);
 
@@ -207,11 +371,13 @@ if(text!==undefined)el.textContent=text;
 return el;
 }
 
-/* ADMIN VIDEO IN THE SAME MEETING BOX */
+/* =========================
+   ADMIN UPLOADED VIDEO
+========================= */
 
 async function loadSharedMeetingVideo(){
 
-if(!currentMeeting||!currentMeeting.meeting_code)return;
+if(!currentMeeting)return;
 
 try{
 
@@ -265,18 +431,15 @@ result.video_path
 .join("/");
 
 video.dataset.path=result.video_path;
-
 video.load();
 
 }
 
 video.style.display="block";
 
-/* Muted autoplay for automatic playback */
 if(video.paused){
-video.play().catch(()=>{
-$("liveStatus").textContent=
-"Admin video loaded. Waiting for playback permission.";
+video.play().catch(error=>{
+console.log("Video autoplay:",error);
 });
 }
 
@@ -287,19 +450,15 @@ console.log("Admin video:",error.message);
 }
 }
 
-/* LOAD MEETINGS */
+/* =========================
+   LOAD MEETINGS
+========================= */
 
 async function loadMeetings(){
 
 const list=$("meetingList");
 
-if(!list)return;
-
-list.innerHTML="";
-
-list.appendChild(
-makeElement("div","status","Loading meetings...")
-);
+list.innerHTML="Loading meetings...";
 
 try{
 
@@ -323,11 +482,7 @@ renderMeetings(Array.isArray(result)?result:[]);
 
 }catch(error){
 
-list.innerHTML="";
-
-list.appendChild(
-makeElement("div","status","Error: "+error.message)
-);
+list.innerHTML="Error: "+error.message;
 
 }
 }
@@ -335,7 +490,6 @@ makeElement("div","status","Error: "+error.message)
 function renderMeetings(meetings){
 
 const list=$("meetingList");
-
 list.innerHTML="";
 
 if(!meetings.length){
@@ -356,7 +510,7 @@ makeElement("h3","",meeting.meeting_name||"Meeting")
 );
 
 card.appendChild(
-makeElement("div","small","Meeting Code: "+(meeting.meeting_code||""))
+makeElement("div","small","Meeting Code: "+meeting.meeting_code)
 );
 
 card.appendChild(
@@ -373,10 +527,11 @@ const status=makeElement("div","status","Checking schedule...");
 
 const button=makeElement("button","full","WAIT FOR START TIME");
 
-button.type="button";
 button.disabled=true;
 
-button.addEventListener("click",()=>openUidBox(meeting));
+button.addEventListener("click",()=>{
+openUidBox(meeting);
+});
 
 card.appendChild(status);
 card.appendChild(button);
@@ -412,7 +567,6 @@ button.disabled=true;
 button.textContent="WAIT FOR START TIME";
 
 const seconds=Math.ceil((start-now)/1000);
-
 const hours=Math.floor(seconds/3600);
 const minutes=Math.floor((seconds%3600)/60);
 const secs=seconds%60;
@@ -424,14 +578,12 @@ status.textContent=
 
 button.disabled=false;
 button.textContent="JOIN MEETING";
-
 status.textContent="Meeting is open. You can join now!";
 
 }else{
 
 button.disabled=true;
 button.textContent="MEETING ENDED";
-
 status.textContent="This meeting has ended.";
 
 }
@@ -439,7 +591,9 @@ status.textContent="This meeting has ended.";
 });
 }
 
-/* UID VERIFICATION */
+/* =========================
+   UID VERIFICATION
+========================= */
 
 function openUidBox(meeting){
 
@@ -469,7 +623,6 @@ $("uidBox").style.display="flex";
 function closeUidBox(){
 
 $("uidBox").style.display="none";
-
 selectedMeeting=null;
 
 }
@@ -477,16 +630,14 @@ selectedMeeting=null;
 async function verifyAndJoin(){
 
 const uid=$("uidInput").value.trim();
-
 const error=$("uidError");
-
 const button=$("verifyBtn");
 
 if(!/^[0-9]{7}$/.test(uid)){
 
 error.textContent="Please enter a valid 7-digit UID.";
-
 return;
+
 }
 
 if(!selectedMeeting)return;
@@ -498,8 +649,7 @@ error.textContent="";
 try{
 
 const response=await fetch(
-UID_API+"?uid="+encodeURIComponent(uid),
-{method:"GET"}
+UID_API+"?uid="+encodeURIComponent(uid)
 );
 
 const result=await response.json();
@@ -513,9 +663,7 @@ result.message||"Invalid UID. Please check your BD EARN UID."
 }
 
 if(!result.member.name){
-
-throw new Error("Member name was not returned. Please contact admin.");
-
+throw new Error("Member name was not returned.");
 }
 
 myUID=uid;
@@ -562,7 +710,9 @@ button.textContent="VERIFY & JOIN";
 }
 }
 
-/* START MEETING */
+/* =========================
+   START MEETING
+========================= */
 
 function startMeeting(meeting){
 
@@ -574,48 +724,48 @@ const end=new Date(meeting.ends_at).getTime();
 if(Date.now()<start||Date.now()>=end){
 
 alert("Meeting is not available now.");
-
 return;
+
 }
 
 if(typeof JitsiMeetExternalAPI==="undefined"){
 
 alert("Video meeting service is not available. Refresh and try again.");
-
 return;
+
 }
 
 currentMeeting={
-
 room:meeting.room_name,
-
 start:start,
-
 end:end,
-
 name:meeting.meeting_name,
-
 meeting_code:meeting.meeting_code
-
 };
 
 $("homePage").style.display="none";
-
 $("meetingPage").style.display="block";
 
 $("liveStatus").textContent=meeting.meeting_name||"LIVE MEETING";
 
 $("meeting").innerHTML="";
-
 $("meeting").appendChild($("sharedMeetingVideo"));
 
 $("members").innerHTML="";
 $("messages").innerHTML="";
 
-$("sharedMeetingVideo").style.display="none";
-$("sharedMeetingVideo").removeAttribute("src");
-$("sharedMeetingVideo").dataset.path="";
-$("sharedMeetingVideo").load();
+const video=$("sharedMeetingVideo");
+
+video.style.display="none";
+video.pause();
+video.removeAttribute("src");
+video.dataset.path="";
+video.load();
+
+/* Show verified member immediately */
+refreshMembers();
+
+try{
 
 api=new JitsiMeetExternalAPI("meet.jit.si",{
 
@@ -624,19 +774,17 @@ roomName:currentMeeting.room,
 parentNode:$("meeting"),
 
 width:"100%",
-
 height:"100%",
 
-userInfo:{displayName:myName},
+userInfo:{
+displayName:myName
+},
 
 configOverwrite:{
 
 prejoinPageEnabled:false,
-
 startWithAudioMuted:true,
-
 startWithVideoMuted:true,
-
 disableDeepLinking:true
 
 },
@@ -646,69 +794,69 @@ interfaceConfigOverwrite:{
 TOOLBAR_BUTTONS:[],
 
 SHOW_JITSI_WATERMARK:false,
-
 SHOW_BRAND_WATERMARK:false,
-
 MOBILE_APP_PROMO:false
 
 }
 
 });
 
-api.addEventListener("videoConferenceJoined",refreshMembers);
+api.addEventListener("videoConferenceJoined",()=>{
+$("liveStatus").textContent=currentMeeting.name;
+refreshMembers();
+});
 
 api.addEventListener("participantJoined",refreshMembers);
-
 api.addEventListener("participantLeft",refreshMembers);
 
 api.addEventListener("incomingMessage",event=>{
 
 if(event.message){
-
 addMessage(event.nick||"Member",event.message);
-
 }
 
 });
 
 api.addEventListener("readyToClose",()=>{
-
 finishMeeting("You left the meeting.");
-
 });
 
-/* Load admin uploaded video into the same box */
+}catch(error){
 
+console.log("Jitsi error:",error);
+
+$("liveStatus").textContent="Could not connect to video meeting.";
+
+}
+
+/* Refresh member list */
+if(membersRefreshTimer)clearInterval(membersRefreshTimer);
+
+membersRefreshTimer=setInterval(refreshMembers,3000);
+
+/* Load uploaded video */
 loadSharedMeetingVideo();
 
 if(sharedVideoTimer)clearInterval(sharedVideoTimer);
 
-sharedVideoTimer=setInterval(
-loadSharedMeetingVideo,
-5000
-);
+sharedVideoTimer=setInterval(loadSharedMeetingVideo,5000);
 
-refreshMembers();
-
-if(membersRefreshTimer)clearInterval(membersRefreshTimer);
-
-membersRefreshTimer=setInterval(refreshMembers,5000);
-
+/* Meeting end timer */
 if(statusTimer)clearInterval(statusTimer);
 
 statusTimer=setInterval(()=>{
 
 if(currentMeeting&&Date.now()>=currentMeeting.end){
-
 finishMeeting("Meeting time is over.");
-
 }
 
 },1000);
 
 }
 
-/* MEMBER LIST */
+/* =========================
+   MEMBER LIST
+========================= */
 
 function addMember(name,uid){
 
@@ -722,7 +870,6 @@ const avatar=makeElement("div","avatar",firstLetter);
 const label=makeElement("div","",name||"Member");
 
 item.appendChild(avatar);
-
 item.appendChild(label);
 
 if(uid){
@@ -739,35 +886,54 @@ $("members").appendChild(item);
 
 function refreshMembers(){
 
-if(!api)return;
-
 const box=$("members");
 
+if(!box)return;
+
+/* Always show current verified member */
 box.innerHTML="";
 
+if(myName&&myUID){
 addMember(myName,myUID);
+}
+
+/* Get other Jitsi participants */
+if(!api||typeof api.getParticipantsInfo!=="function"){
+return;
+}
 
 api.getParticipantsInfo().then(list=>{
 
 if(!api)return;
 
+const seen=new Set();
+
+seen.add(myName);
+
 (list||[]).forEach(person=>{
 
 const name=person.displayName||"Member";
 
-if(name!==myName){
+if(!seen.has(name)){
 
+seen.add(name);
 addMember(name,"");
 
 }
 
 });
 
-}).catch(()=>{});
+}).catch(error=>{
+
+console.log("Member list error:",error);
+
+});
 
 }
 
-/* CHAT */
+/* =========================
+   CHAT
+========================= */
 
 function addMessage(name,message){
 
@@ -776,11 +942,9 @@ const box=$("messages");
 const item=makeElement("div","message");
 
 const sender=makeElement("b","",name+": ");
-
 const content=makeElement("span","",message);
 
 item.appendChild(sender);
-
 item.appendChild(content);
 
 box.appendChild(item);
@@ -794,18 +958,26 @@ $("chatForm").addEventListener("submit",event=>{
 event.preventDefault();
 
 const input=$("chatInput");
-
 const message=input.value.trim();
 
 if(!message||!api)return;
 
-api.executeCommand("sendChatMessage",message);
+try{
 
+api.executeCommand("sendChatMessage",message);
 input.value="";
+
+}catch(error){
+
+console.log("Chat error:",error);
+
+}
 
 });
 
-/* LEAVE MEETING */
+/* =========================
+   LEAVE MEETING
+========================= */
 
 function leaveMeeting(){
 
@@ -816,73 +988,68 @@ finishMeeting("You left the meeting.");
 function finishMeeting(message){
 
 if(sharedVideoTimer){
-
 clearInterval(sharedVideoTimer);
-
 sharedVideoTimer=null;
-
 }
 
-if(statusTimer)clearInterval(statusTimer);
-
-if(membersRefreshTimer)clearInterval(membersRefreshTimer);
-
+if(statusTimer){
+clearInterval(statusTimer);
 statusTimer=null;
+}
 
+if(membersRefreshTimer){
+clearInterval(membersRefreshTimer);
 membersRefreshTimer=null;
+}
 
-const sharedVideo=$("sharedMeetingVideo");
+const video=$("sharedMeetingVideo");
 
-if(sharedVideo){
+if(video){
 
-sharedVideo.pause();
-
-sharedVideo.removeAttribute("src");
-
-sharedVideo.dataset.path="";
-
-sharedVideo.style.display="none";
-
-sharedVideo.load();
+video.pause();
+video.removeAttribute("src");
+video.dataset.path="";
+video.style.display="none";
+video.load();
 
 }
 
 if(api){
 
 const oldApi=api;
-
 api=null;
 
-try{oldApi.dispose();}catch(e){}
+try{
+oldApi.dispose();
+}catch(error){}
 
 }
 
 $("meetingPage").style.display="none";
-
 $("homePage").style.display="block";
 
 $("members").innerHTML="";
-
 $("messages").innerHTML="";
 
 $("liveStatus").textContent=message;
 
 currentMeeting=null;
-
 myUID="";
-
 myName="Guest";
 
 loadMeetings();
 
 }
 
+/* =========================
+   INITIAL LOAD
+========================= */
+
 loadMeetings();
 
 refreshTimer=setInterval(loadMeetings,30000);
 
-statusTimer=setInterval(updateJoinButtons,1000);
-
 </script>
+
 </body>
 </html>
