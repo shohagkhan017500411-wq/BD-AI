@@ -748,8 +748,9 @@ $("meetingPage").style.display="block";
 
 $("liveStatus").textContent=meeting.meeting_name||"LIVE MEETING";
 
+const videoElement=$("sharedMeetingVideo");
 $("meeting").innerHTML="";
-$("meeting").appendChild($("sharedMeetingVideo"));
+$("meeting").appendChild(videoElement);
 
 $("members").innerHTML="";
 $("messages").innerHTML="";
