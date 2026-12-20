@@ -20,7 +20,29 @@ button:disabled{background:#475569;color:#cbd5e1;cursor:not-allowed}
 .full{width:100%;margin-top:10px}
 .small{font-size:13px;color:#aab8cc}
 #meetingPage{display:none}
-#meeting{height:280px;background:#17243a;border-radius:12px;overflow:hidden}
+#meeting{
+height:280px;
+background:#17243a;
+border-radius:12px;
+overflow:hidden;
+position:relative;
+}
+#meeting iframe{
+width:100%!important;
+height:100%!important;
+border:0!important;
+}
+#sharedMeetingVideo{
+display:none;
+position:absolute;
+inset:0;
+width:100%;
+height:100%;
+object-fit:contain;
+background:#000;
+z-index:20;
+pointer-events:none;
+}
 #members{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:240px;overflow-y:auto}
 .member{background:#1e293b;padding:13px 5px;border-radius:10px;text-align:center;font-size:13px;overflow-wrap:anywhere}
 .avatar{width:44px;height:44px;border-radius:50%;background:#2563eb;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold}
@@ -38,15 +60,6 @@ input{width:100%;padding:13px;margin:6px 0;background:#334155;color:white;border
 .uid-panel{width:100%;max-width:380px;background:#1e293b;padding:22px;border-radius:15px}
 .uid-panel h2{margin-top:0}
 #uidError{color:#fca5a5;font-size:13px}
-
-#sharedVideoCard{display:none}
-#sharedMeetingVideo{
-width:100%;
-max-height:300px;
-background:#000;
-border-radius:10px;
-object-fit:contain;
-}
 
 /* Member Jitsi controls hidden */
 #meeting .toolbox,
@@ -115,22 +128,16 @@ onclick="closeUidBox()">CANCEL</button>
 
 <div class="status" id="liveStatus">LIVE MEETING</div>
 
-<div id="meeting"></div>
-
-<div class="card" id="sharedVideoCard">
-<h3>Admin Video</h3>
-
+<!-- ONE VIDEO BOX ONLY -->
+<div id="meeting">
 <video id="sharedMeetingVideo"
 autoplay
 muted
 playsinline
+loop
 disablepictureinpicture
 controlslist="nodownload noplaybackrate noremoteplayback">
 </video>
-
-<p id="sharedVideoStatus" class="small">
-Waiting for admin video...
-</p>
 </div>
 
 <h3>All Members</h3>
@@ -200,7 +207,7 @@ if(text!==undefined)el.textContent=text;
 return el;
 }
 
-/* ADMIN VIDEO - AUTOMATIC LOADING */
+/* ADMIN VIDEO IN THE SAME MEETING BOX */
 
 async function loadSharedMeetingVideo(){
 
@@ -229,32 +236,25 @@ throw new Error(result.error||"Video loading failed");
 }
 
 const video=$("sharedMeetingVideo");
-const status=$("sharedVideoStatus");
-const card=$("sharedVideoCard");
 
 if(!result.video_path){
-
-card.style.display="none";
 
 if(video.dataset.path){
 
 video.pause();
 video.removeAttribute("src");
-video.load();
 video.dataset.path="";
+video.load();
 
 }
 
-status.textContent="Waiting for admin video.";
-
+video.style.display="none";
 return;
 }
 
 if(video.dataset.path!==result.video_path){
 
 video.pause();
-
-card.style.display="block";
 
 video.src=
 SUPABASE_URL+
@@ -268,19 +268,21 @@ video.dataset.path=result.video_path;
 
 video.load();
 
+}
+
+video.style.display="block";
+
+/* Muted autoplay for automatic playback */
+if(video.paused){
 video.play().catch(()=>{
-status.textContent=
-"Video loaded. Browser may require a tap to play.";
+$("liveStatus").textContent=
+"Admin video loaded. Waiting for playback permission.";
 });
-
-status.textContent="Admin video is playing.";
-
 }
 
 }catch(error){
 
-$("sharedVideoStatus").textContent=
-"Video error: "+error.message;
+console.log("Admin video:",error.message);
 
 }
 }
@@ -604,19 +606,16 @@ $("meetingPage").style.display="block";
 $("liveStatus").textContent=meeting.meeting_name||"LIVE MEETING";
 
 $("meeting").innerHTML="";
+
+$("meeting").appendChild($("sharedMeetingVideo"));
+
 $("members").innerHTML="";
 $("messages").innerHTML="";
 
-$("sharedVideoCard").style.display="none";
-
-loadSharedMeetingVideo();
-
-if(sharedVideoTimer)clearInterval(sharedVideoTimer);
-
-sharedVideoTimer=setInterval(
-loadSharedMeetingVideo,
-5000
-);
+$("sharedMeetingVideo").style.display="none";
+$("sharedMeetingVideo").removeAttribute("src");
+$("sharedMeetingVideo").dataset.path="";
+$("sharedMeetingVideo").load();
 
 api=new JitsiMeetExternalAPI("meet.jit.si",{
 
@@ -677,6 +676,17 @@ api.addEventListener("readyToClose",()=>{
 finishMeeting("You left the meeting.");
 
 });
+
+/* Load admin uploaded video into the same box */
+
+loadSharedMeetingVideo();
+
+if(sharedVideoTimer)clearInterval(sharedVideoTimer);
+
+sharedVideoTimer=setInterval(
+loadSharedMeetingVideo,
+5000
+);
 
 refreshMembers();
 
@@ -830,6 +840,8 @@ sharedVideo.pause();
 sharedVideo.removeAttribute("src");
 
 sharedVideo.dataset.path="";
+
+sharedVideo.style.display="none";
 
 sharedVideo.load();
 
